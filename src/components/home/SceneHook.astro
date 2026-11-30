@@ -90,7 +90,24 @@ const rimRight = tearRim("right", SEED, 64, 0.45);
     --rip-core: #fdfbf5;
   }
 
-  .hook-pointer { display: none; }
+  /* Phones: in the gap under the grey site, the arrow curving up to it */
+  .hook-pointer {
+    position: absolute;
+    z-index: 4;
+    left: calc(var(--spacing-gutter) + 0.5rem);
+    top: calc(56% + 0.6rem);
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    color: var(--color-clay-deep);
+    font-size: 1.45rem;
+    line-height: 1.05;
+    transform: rotate(-3deg);
+  }
+  .hook-pointer-arrow { width: 4.5rem; height: auto; transform: scaleY(-1) rotate(-12deg); margin-bottom: 0.9rem; }
+  @media (max-height: 640px) and (max-width: 767px) {
+    .hook-pointer { display: none; }
+  }
   @media (min-width: 768px) {
     .hook-pointer {
       display: block;
@@ -104,7 +121,7 @@ const rimRight = tearRim("right", SEED, 64, 0.45);
       line-height: 1.05;
       transform: rotate(-4deg);
     }
-    .hook-pointer-arrow { width: 5.5rem; height: auto; margin-top: 0.35rem; margin-left: 2.5rem; }
+    .hook-pointer-arrow { width: 5.5rem; height: auto; margin-top: 0.35rem; margin-left: 2.5rem; transform: none; }
   }
 
   .hook-window {
