@@ -21,6 +21,10 @@ import { MOTION, initPopText, initParallax, initMagnetic, initReveal } from "./c
 import { initPageTransitions } from "./transitions";
 
 gsap.registerPlugin(ScrollTrigger);
+// Phones: the address bar sliding in and out changes the window's height.
+// The layout uses fixed screen heights (svh), so nothing needs measuring
+// again; skipping it keeps the scroll animations from stuttering.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 let lenis: Lenis | null = null;
 let mm: gsap.MatchMedia | null = null;

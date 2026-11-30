@@ -802,6 +802,7 @@ const labelW = 30 + delivered.length * 8.6;
     fill: var(--color-paper);
   }
   .sp-paper {
+    will-change: transform; /* drawn once, not again as the scene moves */
     position: absolute;
     inset: 0;
     pointer-events: none;

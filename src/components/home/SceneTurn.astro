@@ -29,7 +29,8 @@ const t = home.turn;
 
 <style>
   .scene-turn { position: relative; min-height: 100svh; overflow: hidden; }
-  .turn-world { position: absolute; inset: 0; transform-origin: 50% 60%; }
+  /* its own layer: the landscape grows into view without being redrawn */
+  .turn-world { position: absolute; inset: 0; transform-origin: 50% 60%; will-change: transform; }
   .turn-copy {
     position: relative;
     z-index: 2;

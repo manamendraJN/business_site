@@ -13,7 +13,7 @@
  */
 const MARGIN = 80;
 
-type Baked = { svg: SVGSVGElement; canvas: HTMLCanvasElement };
+type Baked = { svg: SVGSVGElement; canvas: HTMLCanvasElement; size: string };
 
 export function bakeLayers(svgs: SVGSVGElement[], vbW: number, vbH: number) {
   const baked: Baked[] = [];
@@ -23,6 +23,11 @@ export function bakeLayers(svgs: SVGSVGElement[], vbW: number, vbH: number) {
     const w = svg.clientWidth;
     const h = svg.clientHeight;
     if (!w || !h) return;
+    // already drawn at this size (e.g. the phone's address bar only slid away):
+    // nothing to redraw, so nothing interrupts the scrolling
+    const size = `${w}x${h}`;
+    const done = baked.find((b) => b.svg === svg);
+    if (done && done.size === size) return;
     // the scene fills its SVG like "cover", anchored bottom-right (xMaxYMax slice)
     const k = Math.max(w / vbW, h / vbH);
     const ox = w - vbW * k;
@@ -80,9 +85,10 @@ export function bakeLayers(svgs: SVGSVGElement[], vbW: number, vbH: number) {
       canvas.className = "baked-layer";
       canvas.setAttribute("aria-hidden", "true");
       svg.before(canvas);
-      entry = { svg, canvas };
+      entry = { svg, canvas, size };
       baked.push(entry);
     }
+    entry.size = size;
     const { canvas } = entry;
     canvas.width = cw;
     canvas.height = ch;
