@@ -274,7 +274,7 @@ for (let i = 0; i < 4000 && things.length < 120; i++) {
   const x = -40 + groundRand() * 1680;
   const k = sizeAt(y);
   const r = groundRand();
-  const kind = r < 0.36 ? "bush" : r < 0.82 ? "grass" : "stone";
+  const kind = r < 0.75 ? "grass" : "stone"; // no bushes
   if (!clearOf(x, y, k)) continue;
   things.push({ kind, x, y, k, seed: 500 + i });
 }
