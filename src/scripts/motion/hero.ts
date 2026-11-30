@@ -14,6 +14,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MOTION, layersOf } from "./common";
+import { bakeLayers } from "./bake";
 
 export function initHero(mm: gsap.MatchMedia) {
   const hero = document.querySelector<HTMLElement>('[data-scene="hero"]');
@@ -72,9 +73,16 @@ export function initHero(mm: gsap.MatchMedia) {
     // The camera's forward move (below) zooms toward the house's door, so
     // that point has to be found on screen again whenever the size changes.
     let aimCamera = () => {};
+    // the still landscape layers as flat pictures (see bake.ts), redrawn on resize
+    const flat = bakeLayers(
+      [L.bg, L.far, L.mid, L.fg].map((l) => l?.querySelector("svg")).filter((s): s is SVGSVGElement => !!s),
+      1600,
+      1000,
+    );
     const onRefresh = () => {
       ghostTl.invalidate();
       aimCamera();
+      flat.bake();
     };
     ScrollTrigger.addEventListener("refresh", onRefresh);
 
@@ -228,6 +236,7 @@ export function initHero(mm: gsap.MatchMedia) {
       });
     };
     aimCamera();
+    flat.bake();
     dolly.forEach(([layer, s]) => {
       if (layer) tl.fromTo(layer, { scale: 1 }, { scale: s, duration: DELIVERED - DRIVE_START, ease: "power1.inOut", immediateRender: false }, DRIVE_START);
     });
@@ -249,6 +258,7 @@ export function initHero(mm: gsap.MatchMedia) {
     return () => {
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       ghostTl.kill();
+      flat.undo();
     };
   });
 }

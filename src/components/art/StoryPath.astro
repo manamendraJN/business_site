@@ -517,7 +517,7 @@ const labelW = 30 + delivered.length * 8.6;
         <!-- thin streaks of cloud, lit from below -->
         {clouds.map(([cx, cy, rx, ry]) => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#sp-cloud)" />)}
         <!-- the sun: a soft corona and a bright disc -->
-        <circle cx={SUN.x} cy={SUN.y} r={SUN.r + 16} fill="var(--sp-sun-glow)" opacity="0.45" />
+        <circle cx={SUN.x} cy={SUN.y} r={SUN.r + 16} fill="var(--sp-sun-glow)" fill-opacity="0.45" />
         <circle cx={SUN.x} cy={SUN.y} r={SUN.r} fill="var(--sp-sun)" />
       </svg>
     </div>
@@ -605,54 +605,54 @@ const labelW = 30 + delivered.length * 8.6;
         <!-- bushes, grass, stones and fence posts on the ground, in perspective -->
         <g class="sp-things">
           {thingShapes.map(({ haze, shadow, body }) => (
-            <g opacity={haze.toFixed(2)}>
-              <path d={shadow} fill="var(--color-ink)" opacity="0.22" />
-              {body.map(({ d, fill }) => <path d={d} fill={fill} />)}
-            </g>
+            <>
+              <path d={shadow} fill="var(--color-ink)" fill-opacity={(0.22 * haze).toFixed(3)} />
+              {body.map(({ d, fill }) => <path d={d} fill={fill} fill-opacity={haze.toFixed(2)} />)}
+            </>
           ))}
         </g>
 
         <!-- the client's house, seen from the front-left; the sun is behind it,
              so the side facing us is in soft shade and the left wall is lit -->
         <g class="sp-house">
-          <ellipse cx="1306" cy="594" rx="86" ry="4" fill="var(--color-ink)" opacity="0.25" />
+          <ellipse cx="1306" cy="594" rx="86" ry="4" fill="var(--color-ink)" fill-opacity="0.25" />
           <!-- left wall, catching the sun -->
           <path d="M1240 552 L1292 557 L1292 594 L1240 590 Z" fill="url(#sp-side)" />
           <path d="M1255 565 L1272 566.6 L1272 579 L1255 577.4 Z" fill="var(--sp-glass)" />
-          <path d="M1255 565 L1272 566.6" stroke="var(--sp-sun-glow)" stroke-width="1" opacity="0.8" />
+          <path d="M1255 565 L1272 566.6" stroke="var(--sp-sun-glow)" stroke-width="1" fill-opacity="0.8" />
           <!-- roof, with a chimney -->
           <path d="M1332 515 L1282 510 L1233 553.5 L1287 559.5 Z" fill="url(#sp-roof)" />
           <path d="M1296 527 L1296 501 L1306 502 L1306 520 Z" fill="var(--sp-roof)" />
           <path d="M1296 501 L1306 502" stroke="var(--sp-sun)" stroke-width="1.4" />
-          <path d="M1282 510 L1332 515" stroke="var(--sp-sun)" stroke-width="1.5" opacity="0.9" />
+          <path d="M1282 510 L1332 515" stroke="var(--sp-sun)" stroke-width="1.5" fill-opacity="0.9" />
           <path d="M1233 553.5 L1287 559.5" stroke="var(--sp-roof-edge)" stroke-width="2" />
           <!-- the gable end, facing us -->
           <path d="M1292 557 L1332 519 L1372 557 L1372 594 L1292 594 Z" fill="url(#sp-facade)" />
           <path d="M1286 561 L1332 516 L1378 561" fill="none" stroke="var(--sp-roof)" stroke-width="5" stroke-linejoin="miter" />
-          <path d="M1286 559.4 L1332 514.4" stroke="var(--sp-sun-glow)" stroke-width="1.2" opacity="0.9" />
+          <path d="M1286 559.4 L1332 514.4" stroke="var(--sp-sun-glow)" stroke-width="1.2" fill-opacity="0.9" />
           <!-- door -->
           <path d="M1324 594 V581 A8 8 0 0 1 1340 581 V594 Z" fill="var(--sp-door)" />
           <!-- windows: dark until the website arrives -->
           <rect x="1299" y="566" width="17" height="14" rx="1.5" fill="var(--sp-glass)" />
           <rect x="1348" y="566" width="17" height="14" rx="1.5" fill="var(--sp-glass)" />
-          <g data-house-glow>
+          <g data-house-glow data-live>
             <rect x="1299" y="566" width="17" height="14" rx="1.5" fill="url(#sp-lit-window)" />
             <rect x="1348" y="566" width="17" height="14" rx="1.5" fill="url(#sp-lit-window)" />
             <!-- the new website, on a screen inside -->
             <rect x="1350" y="568" width="13" height="2.6" fill="var(--color-clay)" />
             <rect x="1350" y="572" width="8" height="1.6" fill="var(--color-ink)" />
             <rect x="1350" y="575" width="11" height="1.6" fill="var(--color-ink-soft)" />
-            <path d="M1324 594 V581 A8 8 0 0 1 1340 581 V594 Z" fill="var(--color-marigold)" opacity="0.55" />
+            <path d="M1324 594 V581 A8 8 0 0 1 1340 581 V594 Z" fill="var(--color-marigold)" fill-opacity="0.55" />
           </g>
           <!-- window frames -->
           <path d="M1307.5 566 V580 M1299 573 H1316 M1356.5 566 V580" stroke="var(--sp-facade)" stroke-width="1" />
           <!-- warm light spilling from the windows -->
-          <circle data-house-glow cx="1332" cy="574" r="64" fill="url(#sp-window-glow)" opacity="0.5" />
+          <circle data-house-glow data-live cx="1332" cy="574" r="64" fill="url(#sp-window-glow)" opacity="0.5" />
         </g>
 
         <!-- a tree to the right of the house, backlit: dark leaves, bright edges -->
         <g class="sp-tree">
-          <ellipse cx="1452" cy="595" rx="22" ry="3" fill="var(--color-ink)" opacity="0.25" />
+          <ellipse cx="1452" cy="595" rx="22" ry="3" fill="var(--color-ink)" fill-opacity="0.25" />
           <path d="M1447 596 C1449 576 1450 556 1449 534 L1456 534 C1455 556 1456 576 1459 596 Z" fill="var(--sp-trunk)" />
           <path d="M1451 556 C1445 548 1439 543 1432 540" fill="none" stroke="var(--sp-trunk)" stroke-width="3.2" stroke-linecap="round" />
           <path d="M1455 548 C1461 541 1467 537 1474 535" fill="none" stroke="var(--sp-trunk)" stroke-width="2.8" stroke-linecap="round" />
@@ -663,10 +663,10 @@ const labelW = 30 + delivered.length * 8.6;
           {crown.map(([cx, cy, r, s]) => <path d={lump(cx, cy, r, s)} fill="var(--sp-leaf-lit)" />)}
           {crown.map(([cx, cy, r, s]) => <path d={lump(cx + 2.2, cy + 1, r - 0.4, s)} fill="var(--sp-leaf)" />)}
           <!-- a little depth inside the crown -->
-          {crown.slice(3).map(([cx, cy, r, s]) => <path d={lump(cx + 3, cy + 3, r * 0.7, s + 9)} fill="var(--color-moss-deep)" opacity="0.55" />)}
+          {crown.slice(3).map(([cx, cy, r, s]) => <path d={lump(cx + 3, cy + 3, r * 0.7, s + 9)} fill="var(--color-moss-deep)" fill-opacity="0.55" />)}
         </g>
 
-        <g data-delivered transform="translate(1332 488)">
+        <g data-delivered data-live transform="translate(1332 488)">
           <rect x={-labelW / 2} y="-30" width={labelW} height="30" rx="15" fill="var(--color-ink)" />
           <path d="M-7 0 L0 9 L7 0 Z" fill="var(--color-ink)" />
           <text x="0" y="-10" text-anchor="middle" class="label-text">{delivered}</text>
@@ -698,11 +698,11 @@ const labelW = 30 + delivered.length * 8.6;
         {seedHeads.map(({ tip, angle }) => (
           <g transform={`translate(${fmt(tip)}) rotate(${angle.toFixed(1)})`}>
             <ellipse cx="0" cy="8" rx="4.2" ry="12" fill="var(--sp-near)" />
-            <path d="M-4 12 Q-4.6 2 0 -4" fill="none" stroke="var(--sp-glint)" stroke-width="1.2" opacity="0.85" />
+            <path d="M-4 12 Q-4.6 2 0 -4" fill="none" stroke="var(--sp-glint)" stroke-width="1.2" stroke-opacity="0.85" />
           </g>
         ))}
         {blades.map(({ blade }) => <path d={blade} fill="var(--sp-near)" />)}
-        {blades.map(({ glint }) => <path d={glint} fill="none" stroke="var(--sp-glint)" stroke-width="1" stroke-linecap="round" opacity="0.75" />)}
+        {blades.map(({ glint }) => <path d={glint} fill="none" stroke="var(--sp-glint)" stroke-width="1" stroke-linecap="round" stroke-opacity="0.75" />)}
         <!-- narrow screens: the dark land in the bottom-left corner of what is shown -->
         <g class="sp-near-narrow">
           <path d={sheet(moundN, 1090)} fill="var(--sp-near)" />
@@ -710,11 +710,11 @@ const labelW = 30 + delivered.length * 8.6;
           {seedHeadsN.map(({ tip, angle }) => (
             <g transform={`translate(${fmt(tip)}) rotate(${angle.toFixed(1)})`}>
               <ellipse cx="0" cy="8" rx="4.2" ry="12" fill="var(--sp-near)" />
-              <path d="M-4 12 Q-4.6 2 0 -4" fill="none" stroke="var(--sp-glint)" stroke-width="1.2" opacity="0.85" />
+              <path d="M-4 12 Q-4.6 2 0 -4" fill="none" stroke="var(--sp-glint)" stroke-width="1.2" stroke-opacity="0.85" />
             </g>
           ))}
           {bladesN.map(({ blade }) => <path d={blade} fill="var(--sp-near)" />)}
-          {bladesN.map(({ glint }) => <path d={glint} fill="none" stroke="var(--sp-glint)" stroke-width="1" stroke-linecap="round" opacity="0.75" />)}
+          {bladesN.map(({ glint }) => <path d={glint} fill="none" stroke="var(--sp-glint)" stroke-width="1" stroke-linecap="round" stroke-opacity="0.75" />)}
         </g>
       </svg>
     </div>
@@ -812,6 +812,9 @@ const labelW = 30 + delivered.length * 8.6;
   /* Phones: draw the landscape a little shorter so more of its width fits,
      keeping the road, the van and the house on screen. */
   .story-path :global(.layer) svg { position: absolute; left: 0; bottom: 0; overflow: visible; }
+  /* moving parts stay visible when their drawing is replaced by a flat
+     picture (scripts/motion/bake.ts) */
+  .story-path :global([data-live]) { visibility: visible; }
   /* each depth layer is its own picture for the browser: moving it is cheap */
   .story-path :global([data-depth]) { will-change: transform; }
   @media (max-width: 767px) {
