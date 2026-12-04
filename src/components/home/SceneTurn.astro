@@ -38,6 +38,18 @@ const t = home.turn;
     max-width: 62rem;
   }
   .turn-title { max-width: 13ch; perspective: 900px; }
+  .turn-sub { color: var(--color-ink); }
+  @media (min-width: 768px) {
+    /* a light halo hugging each letter of the paragraph, so it reads clearly
+       over the hills without lightening the scene around it */
+    .turn-sub {
+      text-shadow:
+        0 0 1px rgb(245 238 226),
+        0 0 3px rgb(245 238 226),
+        0 0 6px rgb(245 238 226 / 0.95),
+        0 0 10px rgb(245 238 226 / 0.7);
+    }
+  }
   @media (min-width: 768px) {
     .turn-copy { padding-top: calc(var(--spacing-header) + 9vh); padding-left: calc(var(--spacing-gutter) + 2vw); }
   }

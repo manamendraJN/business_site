@@ -416,7 +416,12 @@ const thingShapes = things.map(({ kind, x, y, k, seed, size = 1 }) => {
 });
 
 /* ---- FG: dark grasses, their tips lit by the sun behind them ---- */
-const moundL = edge([[-40, 918], [120, 896], [330, 918], [520, 952], [700, 992], [820, 1012]], 31, 2.4, 6);
+// the dark land runs along the whole front: a hill on the left, then a low
+// bank across the bottom to the right-hand corner
+const moundL = edge(
+  [[-40, 918], [120, 896], [330, 918], [520, 940], [700, 954], [900, 958], [1100, 962], [1300, 966], [1480, 960], [1640, 952]],
+  31, 2.4, 6,
+);
 const moundR = edge([[1460, 1012], [1530, 972], [1600, 950], [1640, 944]], 32, 2.4, 6);
 /** One blade of grass growing from the ground at x, with its sunlit edge. */
 function grassBlade(x: number, h: number, ground: number, rand: () => number) {
@@ -736,6 +741,7 @@ const labelW = 30 + delivered.length * 8.6;
     --sp-cloud-top: #fbe9d2;
     --sp-cloud-lit: #fff3dc;
 
+    /* distant hills: warm pink in the evening haze */
     --sp-r1: #efc4a2;
     --sp-r1-haze: #f4d3ae;
     --sp-r2: #e2a98a;
@@ -759,28 +765,29 @@ const labelW = 30 + delivered.length * 8.6;
     --sp-leaf-lit: #d9c56e;
 
     /* the ground in front of the house, from the house down to us */
-    --sp-ground-1: #ebb68a;
-    --sp-ground-2: #e0a06f;
-    --sp-ground-3: #d38d58;
-    --sp-ground-4: #bf7144;
-    --sp-ground-5: #9e512e;
-    --sp-ground-6: #7a3620;
+    /* green grass: sunlit and golden near the house, deeper green toward us */
+    --sp-ground-1: #c3c67e;
+    --sp-ground-2: #a8b663;
+    --sp-ground-3: #86a04c;
+    --sp-ground-4: #66873b;
+    --sp-ground-5: #4b6c2e;
+    --sp-ground-6: #354f22;
     /* things on the ground in front of the house */
     --sp-bush: #6e5432;
     --sp-bush-lit: #d6a95e;
-    --sp-tuft: #5e4327;
-    --sp-stone: #8c6a52;
-    --sp-stone-lit: #e2bb8c;
-    --sp-rock: #6a4636;
-    --sp-rock-mid: #93694f;
-    --sp-rock-lit: #d8aa80;
-    --sp-rock-foot: #3a251b;
+    --sp-tuft: #2f4a1f;
+    --sp-stone: #7d7768;
+    --sp-stone-lit: #d6cdb2;
+    --sp-rock: #5d5a50;
+    --sp-rock-mid: #8a8474;
+    --sp-rock-lit: #d2c6a6;
+    --sp-rock-foot: #233019;
     --sp-post: #4a3424;
     --sp-road-far: #fdebcd;
     --sp-road: #ecc89c;
     --sp-dash: #dc9c74;
 
-    --sp-near: #2a1f19;
+    --sp-near: #1f2318;
     --sp-glint: #f6c66f;
   }
   .sky {
