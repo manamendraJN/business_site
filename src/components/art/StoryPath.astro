@@ -149,17 +149,17 @@ const clouds: [number, number, number, number][] = [
 const R1 = hills(
   [[-40, 516], [600, 520], [1100, 538], [1640, 528]],
   [[150, 250, 34], [560, 190, 22], [860, 290, 46], [1430, 270, 44], [1640, 150, 18]],
-  11, 0.8, 8, 0.8,
+  11, 0, 8, 0,
 );
 const R2 = hills(
   [[-40, 548], [700, 552], [1150, 566], [1640, 548]],
   [[30, 190, 24], [380, 230, 34], [720, 210, 26], [1480, 230, 30]],
-  12, 1, 8, 1,
+  12, 0, 8, 0,
 );
 const R3 = hills(
   [[-40, 580], [700, 578], [1180, 590], [1640, 580]],
   [[180, 200, 28], [560, 250, 32], [900, 170, 20], [1580, 150, 18]],
-  13, 1.1, 8, 1.2,
+  13, 0, 8, 0,
 );
 // distant woods along the nearest ridge: only beside the house and its tree,
 // so nothing sits behind the words on the left
@@ -173,10 +173,11 @@ for (const [from, to] of [[1490, 1640]] as const) {
 }
 
 /* ---- MID: the fields, nearest last ---- */
+// the top of the green field: one long, soft curve rising gently to the house
 const F1 = hills(
-  [[-40, 624], [600, 626], [1100, 612], [1225, 596], [1330, 589], [1480, 592], [1640, 598]],
-  [[110, 200, 30], [430, 240, 38], [770, 200, 24], [1040, 150, 18]],
-  21, 0.8, 7, 1.6, [1225, 1500],
+  [[-40, 612], [500, 604], [1000, 598], [1225, 592], [1330, 589], [1480, 592], [1640, 596]],
+  [],
+  21, 0, 7, 0, [1225, 1500],
 );
 
 /* ---- The road: one centre line, sampled into a perspective ribbon ---- */
@@ -307,6 +308,14 @@ for (let i = 0; i < 16; i++) {
   const k = sizeAt(y);
   things.push({ kind: "post", x: roadX(y) - width(y) / 2 - 22 * k, y, k, seed: 900 + i });
 }
+// a row of fence posts along the top of the green field (posts only, like the road)
+const fenceY = (x: number) => heightAt(F1, x) + 5;
+const fenceXs: number[] = [];
+for (let x = -20; x <= 1190; x += 80) fenceXs.push(x);
+for (const [i, x] of fenceXs.entries()) {
+  const y = fenceY(x);
+  things.push({ kind: "post", x, y, k: sizeAt(y), seed: 1700 + i, size: 2.3 });
+}
 // far things first, so nearer ones stand in front of them
 things.sort((a, b) => a.y - b.y);
 
@@ -317,8 +326,8 @@ const thingShapes = things.map(({ kind, x, y, k, seed, size = 1 }) => {
   const dx = (x - SUN.x) * 0.05 * k;
   const haze = Math.min(1, 0.35 + 0.75 * k); // farther things fade into the haze
   if (kind === "post") {
-    const h = 40 * k;
-    const w = Math.max(1, 5 * k);
+    const h = 40 * k * size;
+    const w = Math.max(1.2, 5 * k * size);
     return {
       haze,
       shadow: `M${fmt([x - w, y])} L${fmt([x + w, y])} L${fmt([x + w + dx, y + 9 * k])} L${fmt([x - w + dx, y + 9 * k])} Z`,
@@ -420,9 +429,9 @@ const thingShapes = things.map(({ kind, x, y, k, seed, size = 1 }) => {
 // bank across the bottom to the right-hand corner
 const moundL = edge(
   [[-40, 918], [120, 896], [330, 918], [520, 940], [700, 954], [900, 958], [1100, 962], [1300, 966], [1480, 960], [1640, 952]],
-  31, 2.4, 6,
+  31, 0, 6,
 );
-const moundR = edge([[1460, 1012], [1530, 972], [1600, 950], [1640, 944]], 32, 2.4, 6);
+const moundR = edge([[1460, 1012], [1530, 972], [1600, 950], [1640, 944]], 32, 0, 6);
 /** One blade of grass growing from the ground at x, with its sunlit edge. */
 function grassBlade(x: number, h: number, ground: number, rand: () => number) {
   const bend = (rand() - 0.55) * h * 0.45;
@@ -465,7 +474,7 @@ const seedHeads = [
  * scene, where the dark land above is out of view. There, the same dark land
  * and grass rise in the bottom-left corner of what is shown, sloping down to
  * the edge of the road so they never cover the van. */
-const moundN = edge([[800, 878], [930, 866], [1040, 888], [1130, 932], [1200, 978], [1252, 1016]], 34, 2.4, 6);
+const moundN = edge([[800, 878], [930, 866], [1040, 888], [1130, 932], [1200, 978], [1252, 1016]], 34, 0, 6);
 const narrowRand = seeded(35);
 const bladesN = Array.from({ length: 20 }, () => ({ x: 830 + narrowRand() * 360, h: 50 + narrowRand() * 110 })).map(({ x, h }) =>
   grassBlade(x, h, heightAt(moundN, x), narrowRand),
@@ -741,14 +750,15 @@ const labelW = 30 + delivered.length * 8.6;
     --sp-cloud-top: #fbe9d2;
     --sp-cloud-lit: #fff3dc;
 
-    /* distant hills: warm pink in the evening haze */
-    --sp-r1: #efc4a2;
-    --sp-r1-haze: #f4d3ae;
-    --sp-r2: #e2a98a;
-    --sp-r2-haze: #edc09e;
-    --sp-r3: #d18f73;
-    --sp-r3-haze: #e2ad8d;
-    --sp-woods: #c78a6f;
+    /* distant hills: warm evening haze with a touch of green, the nearest
+       ridge greenest, so they lead into the fields */
+    --sp-r1: #ddc9a2;
+    --sp-r1-haze: #e6d6b0;
+    --sp-r2: #c2b288;
+    --sp-r2-haze: #d1c59c;
+    --sp-r3: #a2a674;
+    --sp-r3-haze: #b5b685;
+    --sp-woods: #7f8c5c;
 
     --sp-facade-top: #ecd3b0;
     --sp-facade: #d8b38c;
@@ -787,7 +797,7 @@ const labelW = 30 + delivered.length * 8.6;
     --sp-road: #ecc89c;
     --sp-dash: #dc9c74;
 
-    --sp-near: #1f2318;
+    --sp-near: #1e2e17; /* deep, shaded green: the dark land in front */
     --sp-glint: #f6c66f;
   }
   .sky {
