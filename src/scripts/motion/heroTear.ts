@@ -46,6 +46,7 @@ export function initHeroTear(mm: gsap.MatchMedia) {
     const parcel = world.querySelector<SVGGElement>("[data-parcel]");
     const glow = world.querySelectorAll<SVGElement>("[data-house-glow]");
     const label = hero.querySelector<HTMLElement>("[data-tear-delivered]");
+    const tick = hero.querySelector<HTMLElement>("[data-tear-tick]");
     const mid = world.querySelector<SVGSVGElement>('[data-layer="mid"] svg');
 
     // how much bigger the house is drawn in this hero (see HeroTear.astro)
@@ -107,11 +108,15 @@ export function initHeroTear(mm: gsap.MatchMedia) {
     if (motion) {
       // the website lifts off the roof into the house, the windows light up
       gsap.set(glow, { opacity: 0 });
-      if (label) gsap.set(label, { opacity: 0, scale: 0.6, transformOrigin: "50% 100%", xPercent: -50, yPercent: -100, y: -10 });
+      if (label) gsap.set(label, { opacity: 0, scale: 0.6, rotation: -2, transformOrigin: "50% 100%", xPercent: -50, yPercent: -100, y: -12 });
       delivery = gsap.timeline({ paused: true });
       if (parcel) delivery.to(parcel, { y: -90, scale: 0.4, opacity: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "power2.in" }, 0);
       if (glow.length) delivery.to(glow, { opacity: (_i: number, el: Element) => (el.tagName === "circle" ? 0.5 : 1), duration: 0.4 }, 0.3);
       if (label) delivery.to(label, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 0.4);
+      if (tick) {
+        gsap.set(tick, { scale: 0, rotation: -90 });
+        delivery.to(tick, { scale: 1, rotation: 0, duration: 0.35, ease: "back.out(3)" }, 0.6);
+      }
     }
 
     /* ---- The tear ------------------------------------------------------ */

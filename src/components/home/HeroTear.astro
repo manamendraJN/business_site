@@ -22,6 +22,8 @@ import { home, cta } from "@/content/site";
 import { tearPoints, tearRim } from "@/lib/paper";
 
 const h = home.heroTear;
+// "Your new website — delivered" shown as a two-line parcel tag
+const deliveredParts = home.turn.delivered.split(/\s+—\s+/);
 const SEED = 5;
 const pts = tearPoints(SEED);
 // the grey page's torn edge, placed relative to the tear's position
@@ -83,7 +85,21 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
 
     <!-- shown above the house when the website arrives (the label drawn in the
          landscape is too small at this size, so this one replaces it) -->
-    <p class="tear-delivered" data-tear-delivered aria-hidden="true">{home.turn.delivered}</p>
+    <p class="tear-delivered" data-tear-delivered aria-hidden="true">
+      <span class="tag-tick" data-tear-tick>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
+      </span>
+      <span class="tag-words">
+        {deliveredParts.length > 1 ? (
+          <>
+            <span class="tag-lead">{deliveredParts[0]}</span>
+            <span class="tag-main">{deliveredParts[1]}</span>
+          </>
+        ) : (
+          <span class="tag-main">{home.turn.delivered}</span>
+        )}
+      </span>
+    </p>
 
     <button type="button" class="tear-toggle" data-tear-toggle data-open={h.open} data-close={h.close} hidden>{h.open}</button>
   </div>
@@ -246,16 +262,22 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
     left: 72%;
     top: 40%;
     margin: 0;
-    padding: 0.45rem 0.95rem;
-    border-radius: 999px;
-    background: var(--color-ink);
-    color: var(--color-paper);
-    font-size: clamp(0.85rem, 1.2vw, 1rem);
-    font-weight: 700;
-    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.95rem 0.55rem 0.55rem;
+    border-radius: 10px;
+    background: #fdfbf5;
+    color: var(--color-ink);
     white-space: nowrap;
-    box-shadow: 0 8px 18px -8px rgb(30 26 21 / 0.55);
-    transform: translate(-50%, calc(-100% - 10px));
+    /* a shipping label: thin dashed line just inside the edge */
+    outline: 1.5px dashed rgb(224 82 44 / 0.55);
+    outline-offset: -5px;
+    box-shadow:
+      0 0 0 1px rgb(28 26 23 / 0.08),
+      0 3px 4px rgb(28 26 23 / 0.1),
+      0 14px 26px -10px rgb(28 26 23 / 0.45);
+    transform: translate(-50%, calc(-100% - 12px)) rotate(-2deg);
     pointer-events: none;
     opacity: 0;
   }
@@ -263,10 +285,43 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
     content: "";
     position: absolute;
     left: var(--arrow);
-    top: 100%;
-    border: 7px solid transparent;
-    border-top-color: var(--color-ink);
+    top: calc(100% - 1px);
+    border: 9px solid transparent;
+    border-top-color: #fdfbf5;
+    border-bottom: 0;
     transform: translateX(-50%);
+    filter: drop-shadow(0 3px 2px rgb(28 26 23 / 0.12));
+  }
+  .tag-tick {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: clamp(1.9rem, 2.6vw, 2.3rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-sea);
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+  }
+  .tag-tick svg {
+    width: 62%;
+    fill: none;
+    stroke: #fdfbf5;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tag-words { display: grid; line-height: 1; }
+  .tag-lead {
+    font-size: clamp(0.72rem, 0.95vw, 0.85rem);
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+  .tag-main {
+    margin-top: 0.1rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+    color: var(--color-clay-deep);
   }
 
   .tear-toggle {
