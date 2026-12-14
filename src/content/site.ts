@@ -130,6 +130,20 @@ export const home = {
     // Label that pops up when the van delivers the website to the house
     delivered: "Your new website — delivered",
   },
+  // The direct hero (HeroTear): the visitor tears the grey site open
+  heroTear: {
+    headline: "Websites that make people *want to visit.*",
+    sub: "We build new websites and redesign old ones. Based in Malabe, Sri Lanka.",
+    secondary: "See our work",
+    // the sticky note on the grey example site
+    note: "your website today",
+    // the button inside the picture, before and after it is torn open
+    open: "Tear it open",
+    close: "Put it back",
+    // for screen readers: the handle on the tear
+    handle: "Tear the grey page open",
+    handleValue: "torn open",
+  },
   // Scene 3 — the proof
   proof: {
     eyebrow: "Portfolio",

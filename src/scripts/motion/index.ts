@@ -13,6 +13,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
 import { initHero } from "./hero";
+import { initHeroTear } from "./heroTear";
 import { initProof } from "./proof";
 import { initOffer } from "./offer";
 import { initMethod } from "./method";
@@ -47,6 +48,7 @@ function start() {
 
   mm = gsap.matchMedia();
   initHero(mm);
+  initHeroTear(mm);
   initProof(mm);
   initOffer(mm);
   initMethod(mm);
