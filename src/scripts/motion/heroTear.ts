@@ -28,7 +28,9 @@ export function initHeroTear(mm: gsap.MatchMedia) {
   const hero = document.querySelector<HTMLElement>('[data-scene="hero-tear"]');
   if (!hero) return;
 
-  mm.add({ motion: MOTION }, (ctx) => {
+  // both conditions are listed: gsap only runs this when one of them matches,
+  // and the tear must work with reduced motion too
+  mm.add({ motion: MOTION, still: "(prefers-reduced-motion: reduce)" }, (ctx) => {
     const { motion } = ctx.conditions as { motion: boolean };
     const frame = hero.querySelector<HTMLElement>("[data-tear-frame]");
     const handle = hero.querySelector<HTMLElement>("[data-tear-handle]");
@@ -42,7 +44,29 @@ export function initHeroTear(mm: gsap.MatchMedia) {
     const body = world.querySelector<SVGGElement>("[data-van-body]");
     const parcel = world.querySelector<SVGGElement>("[data-parcel]");
     const glow = world.querySelectorAll<SVGElement>("[data-house-glow]");
-    const label = world.querySelector<SVGGElement>("[data-delivered]");
+    const label = hero.querySelector<HTMLElement>("[data-tear-delivered]");
+    const mid = world.querySelector<SVGSVGElement>('[data-layer="mid"] svg');
+
+    // Put the label just above the house's roof (scene point 1332, 500), kept
+    // inside the picture; its little arrow still points at the house.
+    const aimLabel = () => {
+      if (!label || !mid) return;
+      const f = frame.getBoundingClientRect();
+      const r = mid.getBoundingClientRect();
+      // the scene fills its picture like "cover", anchored bottom-right
+      const k = Math.max(r.width / 1600, r.height / 1000);
+      const x = r.right - (1600 - 1332) * k - f.left;
+      const y = r.bottom - (1000 - 500) * k - f.top;
+      const half = label.offsetWidth / 2;
+      const left = clamp(x, half + 8, f.width - half - 8);
+      label.style.left = `${left}px`;
+      label.style.top = `${y}px`;
+      label.style.setProperty("--arrow", `${half + x - left}px`);
+    };
+    aimLabel();
+    document.fonts?.ready.then(aimLabel);
+    const ro = new ResizeObserver(aimLabel);
+    ro.observe(frame);
     const parked = vanHome?.getAttribute("transform") ?? "";
 
     let place = (_t: number) => {};
@@ -72,7 +96,7 @@ export function initHeroTear(mm: gsap.MatchMedia) {
 
       // the website lifts off the roof into the house, the windows light up
       gsap.set(glow, { opacity: 0 });
-      if (label) gsap.set(label, { opacity: 0, scale: 0.6, transformOrigin: "50% 100%" });
+      if (label) gsap.set(label, { opacity: 0, scale: 0.6, transformOrigin: "50% 100%", xPercent: -50, yPercent: -100, y: -10 });
       delivery = gsap.timeline({ paused: true });
       if (parcel) delivery.to(parcel, { y: -90, scale: 0.4, opacity: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "power2.in" }, 0);
       if (glow.length) delivery.to(glow, { opacity: (_i: number, el: Element) => (el.tagName === "circle" ? 0.5 : 1), duration: 0.4 }, 0.3);
@@ -91,7 +115,11 @@ export function initHeroTear(mm: gsap.MatchMedia) {
       handle.setAttribute("aria-valuenow", String(Math.round(clamp(pos, 0, 100))));
       handle.setAttribute("aria-valuetext", `${open}% ${valueText}`);
       toggle.textContent = open >= 90 ? toggle.dataset.close ?? "" : toggle.dataset.open ?? "";
-      if (!delivery) return;
+      // reduced motion: no drive, the label simply shows once fully open
+      if (!delivery) {
+        if (label) label.style.opacity = open >= 90 ? "1" : "0";
+        return;
+      }
       const t = clamp((START - pos) / (START - DRIVEN), 0, 1);
       place(t);
       if (t >= 1 && !delivered) {
@@ -192,6 +220,7 @@ export function initHeroTear(mm: gsap.MatchMedia) {
     toggle.addEventListener("click", onToggle);
 
     return () => {
+      ro.disconnect();
       frame.removeEventListener("pointerdown", onDown);
       frame.removeEventListener("pointermove", onMove);
       frame.removeEventListener("pointerup", onUp);
