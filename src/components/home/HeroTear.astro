@@ -18,7 +18,6 @@ import StoryPath from "../art/StoryPath.astro";
 import TemplateSite from "../art/TemplateSite.astro";
 import PopText from "../ui/PopText.astro";
 import CtaButton from "../ui/CtaButton.astro";
-import TornEdge from "../ui/TornEdge.astro";
 import { home, cta } from "@/content/site";
 import { tearPoints, tearRim } from "@/lib/paper";
 
@@ -37,8 +36,6 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
 ---
 <section data-scene="hero-tear" class="hero-tear">
   <div class="tear-copy">
-    <!-- phones: the words sit on a sheet of paper torn over the picture -->
-    <TornEdge color="paper" side="top" seed={31} class="tear-copy-edge" />
     <PopText as="h1" pop="none" text={h.headline} class="tear-title" emClass="text-clay-deep" />
     <p class="tear-sub text-lead">{h.sub}</p>
     <div class="tear-actions">
@@ -250,47 +247,6 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
   }
   .tear-toggle:hover { background: var(--color-paper); }
   .tear-toggle:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
-
-  .tear-copy { position: relative; }
-  .hero-tear :global(.tear-copy-edge) { display: none; }
-
-  /* Phones: the picture first, edge to edge under the header, and the words
-     on a sheet of paper torn across its bottom (the order is visual only:
-     the heading still comes first for screen readers). */
-  @media (max-width: 767px) {
-    .hero-tear { min-height: 0; gap: 0; padding: calc(var(--spacing-header) + 0.25rem) 0 calc(2rem + 39px); }
-    .tear-frame {
-      order: -1;
-      height: max(320px, 50svh);
-      border-radius: 0;
-      box-shadow: none;
-    }
-    /* the landscape ends above the paper laid over the bottom, so the van
-       never starts hidden under it */
-    .tear-world { bottom: 2.2rem; }
-    .tear-copy {
-      z-index: 2;
-      margin-top: -1.6rem;
-      padding: 0.4rem var(--spacing-gutter) 0;
-      background: var(--color-paper);
-    }
-    .hero-tear :global(.tear-copy-edge) {
-      display: block;
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: calc(100% - 1px);
-      height: 26px;
-      filter: drop-shadow(0 -6px 8px rgb(30 26 21 / 0.38));
-    }
-    .hero-tear :global(.tear-title) { font-size: clamp(2.5rem, 11vw, 3rem); max-width: none; }
-    .tear-sub { margin-top: 0.75rem; }
-    .tear-actions { flex-direction: column; gap: 0.9rem; margin-top: 1.4rem; }
-    .tear-actions :global(.btn-cta) { width: 100%; justify-content: center; min-height: 3.25rem; }
-    /* the note and the stamp stay clear of the paper torn over the bottom */
-    .tear-note { bottom: 16%; }
-    .tear-page :global(.tpl-stamp) { top: 70%; }
-  }
 
   @media (min-width: 1024px) {
     .hero-tear {
