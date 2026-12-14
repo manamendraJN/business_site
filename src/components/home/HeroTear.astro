@@ -112,7 +112,9 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
      (it sticks once its bottom reaches the bottom of the screen), while the
      section, pulled up by one screen in SceneProof.astro, slides over it. */
   :global(html.motion) .hero-wrap { background: var(--color-paper-deep); }
-  :global(html.motion) .hero-room { height: 100svh; }
+  /* plus the height of the next section's torn top edge, so that edge starts
+     (and its soft shadow) just below the first screen instead of peeking into it */
+  :global(html.motion) .hero-room { height: calc(100svh + clamp(18px, 3vw, 40px) + 2rem); }
   :global(html.motion) .hero-tear {
     position: sticky;
     /* set by scripts/motion/heroTear.ts: 0, or less when the hero is taller
