@@ -255,6 +255,8 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
   .tear-handle:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 4px; }
 
   .tear-world :global([data-delivered]) { display: none; }
+  /* no paper-tooth dots over the landscape in this hero: a clean picture */
+  .tear-world :global(.sp-paper) { display: none; }
   .tear-delivered {
     --arrow: 50%;
     position: absolute;
