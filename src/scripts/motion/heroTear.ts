@@ -13,6 +13,7 @@
  * the van is already parked with the website delivered.
  */
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MOTION } from "./common";
 
 const CLOSED = 106;
@@ -222,6 +223,29 @@ export function initHeroTear(mm: gsap.MatchMedia) {
       go(openness(state.pos) >= 90 ? START : OPEN, 1, "power2.inOut");
     };
 
+    /* ---- Handover: "Our work" rises over the hero (as in the first design) ---- */
+    // The hero sticks once its bottom reaches the bottom of the screen; while
+    // the next section slides up over it, it sinks back a little and darkens.
+    const stage = hero.querySelector<HTMLElement>("[data-hero-stage]");
+    const shade = hero.querySelector<HTMLElement>("[data-hero-shade]");
+    const next = document.querySelector<HTMLElement>('[data-scene="proof"]');
+    const stick = () => {
+      if (stage) stage.style.setProperty("--stick", `${Math.min(0, window.innerHeight - stage.offsetHeight)}px`);
+    };
+    let handover: gsap.core.Timeline | null = null;
+    if (motion && stage && next) {
+      stick();
+      ScrollTrigger.addEventListener("refreshInit", stick);
+      handover = gsap
+        .timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true },
+        })
+        // no scaling: shrinking would show the hero's straight edges as a box
+        .fromTo(stage, { y: 0 }, { y: 60 }, 0);
+      if (shade) handover.fromTo(shade, { opacity: 0 }, { opacity: 0.6 }, 0);
+    }
+
     frame.addEventListener("pointerdown", onDown);
     frame.addEventListener("pointermove", onMove);
     frame.addEventListener("pointerup", onUp);
@@ -230,6 +254,10 @@ export function initHeroTear(mm: gsap.MatchMedia) {
     toggle.addEventListener("click", onToggle);
 
     return () => {
+      ScrollTrigger.removeEventListener("refreshInit", stick);
+      handover?.scrollTrigger?.kill();
+      handover?.kill();
+      stage?.style.removeProperty("--stick");
       ro.disconnect();
       frame.removeEventListener("pointerdown", onDown);
       frame.removeEventListener("pointermove", onMove);
