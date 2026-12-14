@@ -111,13 +111,18 @@ const isActive = (href: string) => (href === "/" ? current === "/" : current.sta
     gap: 0.5rem;
     padding: 1.15rem 1rem 0.75rem;
     border-radius: 0 0 0.6rem 0.6rem;
-    background: var(--color-paper);
+    /* a lighter, brighter paper than the page, with a thin edge and a clear
+       shadow, so the tabs stand out from the page behind them */
+    background: #fdfbf5;
     color: var(--color-ink);
     font-weight: 500;
     font-size: 0.95rem;
     letter-spacing: 0.01em;
     line-height: 1;
-    box-shadow: var(--shadow-paper);
+    box-shadow:
+      0 0 0 1px rgb(28 26 23 / 0.1),
+      0 2px 3px rgb(28 26 23 / 0.08),
+      0 12px 24px -10px rgb(28 26 23 / 0.3);
     transition: transform 0.35s var(--ease-paper), background-color 0.25s;
   }
   /* Pull a tab down a little on hover, like lifting a page */
@@ -127,7 +132,7 @@ const isActive = (href: string) => (href === "/" ? current === "/" : current.sta
   .tab-nav { display: none; gap: 0.4rem; }
   /* page tabs: the same crisp cream as the logo tab, warm marigold on hover,
      and the current page in ink */
-  .tab-page { background: var(--color-paper); color: var(--color-ink-soft); padding-top: 1rem; }
+  .tab-page { color: var(--color-ink); padding-top: 1rem; }
   .tab-page:hover { background: var(--color-paper-deep); color: var(--color-ink); }
   .tab-page.is-active { background: var(--color-ink); color: var(--color-paper); padding-top: 1.4rem; }
 
