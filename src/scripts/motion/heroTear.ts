@@ -19,9 +19,6 @@ const CLOSED = 106;
 const OPEN = -6;
 const START = 60; // where the load hint stops
 const DRIVEN = 12; // the van reaches the house when the tear gets here
-// how close the camera moves to the house as the van arrives (phones show a
-// smaller picture, so they come closer)
-const ZOOM = { wide: 2.2, narrow: 2.6 };
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 /** How much of the landscape shows, 0–100. */
@@ -66,26 +63,9 @@ export function initHeroTear(mm: gsap.MatchMedia) {
       label.style.top = `${y}px`;
       label.style.setProperty("--arrow", `${half + x - left}px`);
     };
-    // The camera moves toward the house's door: the point it grows from,
-    // found from the scene's own size (not affected by the zoom itself)
-    let zoomTo = 1;
-    const aimCamera = () => {
-      if (!mid) return;
-      const w = mid.clientWidth;
-      const h = mid.clientHeight;
-      const k = Math.max(w / 1600, h / 1000);
-      const layerH = (mid.parentElement as HTMLElement).clientHeight;
-      gsap.set(world, { transformOrigin: `${(w - (1600 - 1332) * k).toFixed(1)}px ${(layerH - (1000 - 595) * k).toFixed(1)}px` });
-      zoomTo = frame.clientWidth < 600 ? ZOOM.narrow : ZOOM.wide;
-    };
-    const onResize = () => {
-      aimCamera();
-      aimLabel();
-    };
-    aimCamera();
     aimLabel();
     document.fonts?.ready.then(aimLabel);
-    const ro = new ResizeObserver(onResize);
+    const ro = new ResizeObserver(aimLabel);
     ro.observe(frame);
     const parked = vanHome?.getAttribute("transform") ?? "";
 
@@ -142,9 +122,6 @@ export function initHeroTear(mm: gsap.MatchMedia) {
       }
       const t = clamp((START - pos) / (START - DRIVEN), 0, 1);
       place(t);
-      // the camera follows the van up the road (eased in and out)
-      gsap.set(world, { scale: 1 + (zoomTo - 1) * t * t * (3 - 2 * t) });
-      aimLabel();
       if (t >= 1 && !delivered) {
         delivered = true;
         delivery.play();

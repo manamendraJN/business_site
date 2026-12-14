@@ -49,9 +49,6 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
     <div class="tear-world" data-tear-world data-parallax-root>
       <StoryPath />
     </div>
-    <!-- the paper's tooth, kept still above the landscape so the camera's
-         zoom never makes it coarse (the landscape's own copy is hidden) -->
-    <div class="tear-tooth" aria-hidden="true"></div>
 
     <!-- in front: the grey website, torn along one edge -->
     <div class="tear-sheet" aria-hidden="true">
@@ -132,14 +129,6 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
   :global(html.motion) .tear-frame { --tear: 106%; }
 
   .tear-world { position: absolute; inset: 0; }
-  .tear-world :global(.sp-paper) { display: none; }
-  .tear-tooth {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: var(--texture-paper) 0 0 / 260px 260px;
-    opacity: 0.32;
-  }
 
   .tear-sheet {
     position: absolute;
