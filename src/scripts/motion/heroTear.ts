@@ -10,7 +10,7 @@
  * further drives the van up the road; fully open, the website goes into the
  * house and the windows light up.
  * Reduced motion: the tear still works, but jumps instead of gliding, and
- * the van is already parked with the website delivered.
+ * the van is already parked part-way up the road, the website delivered.
  */
 import { gsap } from "gsap";
 import { MOTION } from "./common";
@@ -18,7 +18,14 @@ import { MOTION } from "./common";
 const CLOSED = 106;
 const OPEN = -6;
 const START = 60; // where the load hint stops
-const DRIVEN = 12; // the van reaches the house when the tear gets here
+const DRIVEN = 12; // the van reaches its stop when the tear gets here
+// The van parks part-way up the road, where it is still big enough to see,
+// and the website flies the rest of the way into the house. In the scene's
+// own units (1600 x 1000): the height on the road where the van stops, the
+// house's front window, and the middle of the parcel on the van's roof.
+const HAND_OFF = 740;
+const HOUSE: [number, number] = [1332, 574];
+const PARCEL_Y = -125;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 /** How much of the landscape shows, 0–100. */
@@ -71,8 +78,8 @@ export function initHeroTear(mm: gsap.MatchMedia) {
 
     let place = (_t: number) => {};
     let delivery: gsap.core.Timeline | null = null;
-    if (motion && vanHome?.dataset.drive) {
-      const { horizon, start, stop, k, road }: { horizon: number; start: number; stop: number; k: number; road: [number, number][] } =
+    if (vanHome?.dataset.drive) {
+      const { horizon, start, k, road }: { horizon: number; start: number; k: number; road: [number, number][] } =
         JSON.parse(vanHome.dataset.drive);
       // the centre of the road at a given height
       const xAt = (y: number) => {
@@ -83,24 +90,46 @@ export function initHeroTear(mm: gsap.MatchMedia) {
         }
         return road[road.length - 1][0];
       };
+      const sizeAt = (y: number) => k * (y - horizon);
       // a steady speed along the ground: in perspective the van slows down
       // on screen and shrinks as it drives away (as in scripts/motion/hero.ts)
       const near = 1 / (start - horizon);
-      const far = 1 / (stop - horizon);
+      const far = 1 / (HAND_OFF - horizon);
       place = (t: number) => {
         const y = horizon + 1 / (near + (far - near) * t);
-        vanHome.setAttribute("transform", `translate(${xAt(y).toFixed(2)} ${y.toFixed(2)}) scale(${(k * (y - horizon)).toFixed(4)})`);
+        vanHome.setAttribute("transform", `translate(${xAt(y).toFixed(2)} ${y.toFixed(2)}) scale(${sizeAt(y).toFixed(4)})`);
         // a gentle bounce on the road while it moves
-        if (body) gsap.set(body, { y: t > 0 && t < 1 ? -3 * Math.abs(Math.sin(t * 44)) : 0 });
+        if (body && motion) gsap.set(body, { y: t > 0 && t < 1 ? -3 * Math.abs(Math.sin(t * 44)) : 0 });
       };
+      // without motion the van is simply parked at the hand-off spot
+      if (!motion) place(1);
 
-      // the website lifts off the roof into the house, the windows light up
-      gsap.set(glow, { opacity: 0 });
-      if (label) gsap.set(label, { opacity: 0, scale: 0.6, transformOrigin: "50% 100%", xPercent: -50, yPercent: -100, y: -10 });
-      delivery = gsap.timeline({ paused: true });
-      if (parcel) delivery.to(parcel, { y: -90, scale: 0.4, opacity: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "power2.in" }, 0);
-      if (glow.length) delivery.to(glow, { opacity: (_i: number, el: Element) => (el.tagName === "circle" ? 0.5 : 1), duration: 0.4 }, 0.3);
-      if (label) delivery.to(label, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 0.4);
+      if (motion) {
+        // From the van's roof to the house's front window, in the van's own
+        // units (the van is drawn smaller the further away it is).
+        const s = sizeAt(HAND_OFF);
+        const dx = (HOUSE[0] - xAt(HAND_OFF)) / s;
+        const dy = (HOUSE[1] - HAND_OFF) / s - PARCEL_Y;
+        // the website lifts off the roof, arcs up the road into the house,
+        // and the windows light up
+        gsap.set(glow, { opacity: 0 });
+        if (label) gsap.set(label, { opacity: 0, scale: 0.6, transformOrigin: "50% 100%", xPercent: -50, yPercent: -100, y: -10 });
+        delivery = gsap.timeline({ paused: true });
+        if (parcel) {
+          gsap.set(parcel, { transformOrigin: "50% 50%" });
+          delivery
+            // it lifts clearly off the roof...
+            .to(parcel, { y: -70, duration: 0.35, ease: "power2.out" }, 0)
+            // ...glides up the road in an arc, getting smaller with distance...
+            .to(parcel, { x: dx, duration: 1.1, ease: "sine.inOut" }, 0.3)
+            .to(parcel, { y: dy, duration: 1.1, ease: "power1.out" }, 0.3)
+            .to(parcel, { scale: 0.55, duration: 1.1, ease: "none" }, 0.3)
+            // ...and slips in through the window
+            .to(parcel, { scale: 0.2, opacity: 0, duration: 0.25, ease: "power1.in" }, 1.35);
+        }
+        if (glow.length) delivery.to(glow, { opacity: (_i: number, el: Element) => (el.tagName === "circle" ? 0.5 : 1), duration: 0.4 }, 1.45);
+        if (label) delivery.to(label, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 1.55);
+      }
     }
 
     /* ---- The tear ------------------------------------------------------ */
