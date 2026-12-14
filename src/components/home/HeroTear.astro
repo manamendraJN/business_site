@@ -120,11 +120,20 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
     top: var(--stick, 0px);
     will-change: transform;
   }
+  /* the hero sinks back a little as it is covered: its paper reaches above
+     its top, so no gap opens at the top of the screen */
+  :global(html.motion) .hero-tear::before {
+    content: "";
+    position: absolute;
+    inset: -90px 0 auto 0;
+    height: 90px;
+    background: var(--color-paper);
+  }
   .hero-shade { display: none; }
   :global(html.motion) .hero-shade {
     display: block;
     position: absolute;
-    inset: 0;
+    inset: -90px 0 0 0;
     z-index: 6;
     background: var(--color-ink);
     opacity: 0;
