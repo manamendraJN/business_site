@@ -47,6 +47,8 @@ export function initHeroTear(mm: gsap.MatchMedia) {
     const label = hero.querySelector<HTMLElement>("[data-tear-delivered]");
     const mid = world.querySelector<SVGSVGElement>('[data-layer="mid"] svg');
 
+    // how much bigger the house is drawn in this hero (see HeroTear.astro)
+    const house = parseFloat(getComputedStyle(frame).getPropertyValue("--house")) || 1;
     // Put the label just above the house's roof (scene point 1332, 500), kept
     // inside the picture; its little arrow still points at the house.
     const aimLabel = () => {
@@ -56,7 +58,9 @@ export function initHeroTear(mm: gsap.MatchMedia) {
       // the scene fills its picture like "cover", anchored bottom-right
       const k = Math.max(r.width / 1600, r.height / 1000);
       const x = r.right - (1600 - 1332) * k - f.left;
-      const y = r.bottom - (1000 - 500) * k - f.top;
+      // the roof's peak, raised as the house grows up from its door (y 595)
+      const roof = 595 - (595 - 500) * house;
+      const y = r.bottom - (1000 - roof) * k - f.top;
       const half = label.offsetWidth / 2;
       const left = clamp(x, half + 8, f.width - half - 8);
       label.style.left = `${left}px`;
@@ -71,7 +75,7 @@ export function initHeroTear(mm: gsap.MatchMedia) {
 
     let place = (_t: number) => {};
     let delivery: gsap.core.Timeline | null = null;
-    if (motion && vanHome?.dataset.drive) {
+    if (vanHome?.dataset.drive) {
       const { horizon, start, stop, k, road }: { horizon: number; start: number; stop: number; k: number; road: [number, number][] } =
         JSON.parse(vanHome.dataset.drive);
       // the centre of the road at a given height
@@ -89,11 +93,17 @@ export function initHeroTear(mm: gsap.MatchMedia) {
       const far = 1 / (stop - horizon);
       place = (t: number) => {
         const y = horizon + 1 / (near + (far - near) * t);
-        vanHome.setAttribute("transform", `translate(${xAt(y).toFixed(2)} ${y.toFixed(2)}) scale(${(k * (y - horizon)).toFixed(4)})`);
+        // near the house the van grows with it, so it still looks the right
+        // size beside the bigger house
+        const grow = 1 + (house - 1) * t * t;
+        vanHome.setAttribute("transform", `translate(${xAt(y).toFixed(2)} ${y.toFixed(2)}) scale(${(k * (y - horizon) * grow).toFixed(4)})`);
         // a gentle bounce on the road while it moves
-        if (body) gsap.set(body, { y: t > 0 && t < 1 ? -3 * Math.abs(Math.sin(t * 44)) : 0 });
+        if (body && motion) gsap.set(body, { y: t > 0 && t < 1 ? -3 * Math.abs(Math.sin(t * 44)) : 0 });
       };
-
+    }
+    // without motion the van is simply parked at the house (at its bigger size)
+    if (!motion) place(1);
+    if (motion) {
       // the website lifts off the roof into the house, the windows light up
       gsap.set(glow, { opacity: 0 });
       if (label) gsap.set(label, { opacity: 0, scale: 0.6, transformOrigin: "50% 100%", xPercent: -50, yPercent: -100, y: -10 });

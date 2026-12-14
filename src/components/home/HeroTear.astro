@@ -129,6 +129,15 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
   :global(html.motion) .tear-frame { --tear: 106%; }
 
   .tear-world { position: absolute; inset: 0; }
+  /* The house drawn bigger in this smaller picture, growing up from its base
+     at the door (scene units). scripts/motion/heroTear.ts reads --house to
+     grow the van by the same amount as it arrives. */
+  .tear-frame { --house: 1.7; }
+  .tear-world :global(.sp-house) {
+    transform-box: view-box;
+    transform-origin: 1332px 595px;
+    scale: var(--house);
+  }
 
   .tear-sheet {
     position: absolute;
