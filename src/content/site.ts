@@ -691,7 +691,6 @@ export const chatbot = {
    -------------------------------------------------------------------------- */
 export const footer = {
   line: "Story-driven websites for every business with a story worth telling.",
-  conceptNote: "Projects shown are concept samples, not real clients.",
   pagesLabel: "Pages",
   contactLabel: "Say hello",
 };
