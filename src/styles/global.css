@@ -156,10 +156,11 @@ html.lenis, html.lenis body { height: auto; }
    SHARED COMPONENT CLASSES
    ========================================================================== */
 @layer components {
-  /* The raised dark card (service cards, project list, call to action,
-     questions): a warm fill a step lighter than the page, a faint border
-     with a lit top edge, and a deep shadow, so it stands out from the page. */
+  /* THE card, the same on every page: a warm fill a step lighter than the
+     page, a faint border with a lit top edge, a deep shadow and round
+     corners. Hover never moves a card; only its round icon fills orange. */
   .card-raised {
+    border-radius: var(--radius-card);
     background: linear-gradient(180deg, #3a322b, #2c2621);
     border: 1px solid rgb(243 235 222 / 0.18);
     box-shadow:
@@ -283,15 +284,6 @@ html.lenis, html.lenis body { height: auto; }
     text-transform: uppercase;
   }
 
-  .placeholder-box {
-    position: relative;
-    display: grid;
-    place-items: center;
-    background: repeating-linear-gradient(-45deg, var(--color-paper-deep) 0 14px, var(--color-paper) 14px 28px);
-    border: 1px dashed var(--color-ink-soft);
-    color: var(--color-ink-soft);
-    text-align: center;
-  }
 }
 
 /* ==========================================================================

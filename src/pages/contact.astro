@@ -19,14 +19,14 @@ import { meta, contactPage as c, contact } from "@/content/site";
       <!-- The letter -->
       <div class="letter relative lg:col-span-7">
         <TornEdge color="paper-deep" side="top" seed={151} class="block" />
-        <div class="rounded-[var(--radius-card)] border border-paper-shade bg-paper-raised px-6 pt-8 pb-10 shadow-lift sm:px-10">
+        <div class="card-raised px-6 pt-8 pb-10 sm:px-10">
           <ContactForm />
         </div>
       </div>
 
       <!-- Direct contact + what happens next -->
       <aside class="space-y-10 lg:col-span-5">
-        <div class="rounded-[var(--radius-card)] border border-paper-shade bg-paper-deep p-8 text-ink shadow-glow">
+        <div class="card-raised p-8 text-ink">
           <h2 class="text-title">{c.directHeadline}</h2>
           <ul class="mt-6 space-y-4 text-lg">
             <li>

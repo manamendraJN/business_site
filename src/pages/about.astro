@@ -1,23 +1,20 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PopText from "@/components/ui/PopText.astro";
-import CtaButton from "@/components/ui/CtaButton.astro";
 import TornEdge from "@/components/ui/TornEdge.astro";
-import { meta, aboutPage as a, business, cta } from "@/content/site";
+import { meta, aboutPage as a, business } from "@/content/site";
 
-const noteTones = ["bg-marigold", "bg-mint", "bg-blush", "bg-ink"];
-const tilts = ["-rotate-3", "rotate-2", "rotate-[-1deg]", "rotate-3"];
 ---
 <BaseLayout title={meta.about.title} description={meta.about.description}>
   <!-- Hero: who we are -->
-  <section class="relative overflow-hidden px-gutter pt-[calc(var(--spacing-header)+3rem)] pb-section">
+  <section class="relative overflow-hidden px-gutter pt-[calc(var(--spacing-header)+3rem)] pb-10 md:pb-14">
     <p class="eyebrow text-clay-deep">{a.eyebrow}</p>
     <PopText as="h1" pop="load" text={a.headline} class="mt-3 text-display" emClass="text-clay-deep" />
     <p class="mt-6 max-w-[30ch] font-display text-title">{a.lead}</p>
   </section>
 
-  <!-- Story -->
-  <section class="relative bg-paper px-gutter py-section">
+  <!-- Story (follows the heading closely: no big gap between them) -->
+  <section class="relative bg-paper px-gutter pt-4 pb-section">
     <TornEdge color="paper-deep" side="top" seed={131} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
     <div class="grid gap-12 md:grid-cols-12">
       <div class="space-y-6 text-lead md:col-span-6 md:col-start-2">
@@ -30,36 +27,5 @@ const tilts = ["-rotate-3", "rotate-2", "rotate-[-1deg]", "rotate-3"];
     </div>
   </section>
 
-  <!-- Beliefs: four notes pinned to the board -->
-  <section class="relative bg-paper px-gutter py-section text-ink">
-    <TornEdge color="sea-deep" side="top" seed={137} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
-    <PopText as="h2" text={a.beliefsHeadline} class="text-heading" />
-    <ul class="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-      {a.beliefs.map((b, i) => (
-        <li class={`belief relative rounded-2xl p-7 pt-9 text-night shadow-lift ${noteTones[i % 4]} ${tilts[i % 4]} ${i % 2 ? "lg:mt-16" : ""}`} data-reveal>
-          <span class="pin" aria-hidden="true"></span>
-          <h3 class="text-title">{b.title}</h3>
-          <p class="mt-3">{b.text}</p>
-        </li>
-      ))}
-    </ul>
-    <!-- what to do next -->
-    <div class="mt-20 flex flex-wrap items-center gap-6">
-      <CtaButton href={cta.href} label={cta.label} />
-      <a href="/work/" class="link-ink font-bold text-ink">See the concept projects</a>
-    </div>
-  </section>
 </BaseLayout>
 
-<style>
-  .pin {
-    position: absolute;
-    top: 0.9rem;
-    left: 50%;
-    width: 0.9rem;
-    height: 0.9rem;
-    border-radius: 50%;
-    background: var(--color-clay);
-    box-shadow: 0 2px 3px rgb(30 26 21 / 0.35);
-  }
-</style>

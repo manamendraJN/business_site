@@ -26,15 +26,16 @@ const tones = [
       <p class="max-w-[36ch] self-end text-lead md:col-span-5">{sp.intro}</p>
     </div>
 
-    <ol class="contents-list mt-20 border-t-2 border-ink">
+    <!-- the services in one card, like the project list on Home -->
+    <ol class="contents-list card-raised mt-20 px-[clamp(1rem,2.5vw,2rem)] py-2">
       {services.map((s, i) => (
         <li>
-          <a href={`#${s.slug}`} class="contents-row group grid grid-cols-[3rem_1fr] items-center gap-x-4 border-b-2 border-ink py-5 md:grid-cols-[6rem_1fr_1.2fr_auto] md:py-7">
+          <a href={`#${s.slug}`} class="contents-row grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 py-5 md:grid-cols-[5rem_1fr_1.2fr_auto] md:py-6">
             <span class="serif-em text-title leading-none text-clay-deep">0{i + 1}</span>
             <span class="font-display text-title">{s.name}</span>
             <span class="col-start-2 text-ink-soft md:col-start-auto">{s.short}</span>
-            <span class="contents-arrow hidden md:block" aria-hidden="true">
-              <svg viewBox="0 0 24 24" class="h-8 w-8"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="contents-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </span>
           </a>
         </li>
@@ -70,8 +71,8 @@ const tones = [
             <p class={`eyebrow mt-10 ${t.accent}`}>{home.offer.getsLabel}</p>
             <ul class="mt-4 grid gap-3 sm:grid-cols-2">
               {s.gets.map((g) => (
-                <li class="flex gap-3 rounded-paper border-2 border-current/25 p-4">
-                  <svg viewBox="0 0 20 20" class="mt-1 h-4 w-4 shrink-0" aria-hidden="true"><path d="M3 10.5l4.2 4L17 5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <li class="card-raised flex gap-3 p-5">
+                  <svg viewBox="0 0 20 20" class={`mt-1 h-4 w-4 shrink-0 ${t.accent}`} aria-hidden="true"><path d="M3 10.5l4.2 4L17 5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
                   <span>{g}</span>
                 </li>
               ))}
@@ -91,11 +92,11 @@ const tones = [
     <TornEdge color="paper" side="top" seed={120} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
     <div class="grid gap-14 md:grid-cols-12">
       <aside class="md:col-span-4">
-        <div class="need-note rotate-[-2deg] rounded-2xl bg-marigold p-7 text-night shadow-lift md:sticky md:top-28">
+        <div class="need-note card-raised p-7 md:sticky md:top-28">
           <h2 class="text-title">{sp.needHeadline}</h2>
           <ul class="mt-5 space-y-3">
             {sp.needs.map((n) => (
-              <li class="flex gap-3"><span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-night"></span><span>{n}</span></li>
+              <li class="flex gap-3"><span class="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-ember"></span><span>{n}</span></li>
             ))}
           </ul>
         </div>
@@ -120,8 +121,22 @@ const tones = [
     inset: calc(clamp(18px, 3vw, 40px) - clamp(17px, 2.9vw, 39px)) 0 0 0;
     background: var(--color-paper); /* fades into the page, no dark strip */
   }
-  .contents-row { transition: padding 0.4s var(--ease-paper), background-color 0.3s; }
-  .contents-row:hover { padding-left: 1rem; background: var(--color-paper-deep); }
-  .contents-arrow { transition: transform 0.4s var(--ease-paper); }
-  .contents-row:hover .contents-arrow { transform: translateX(6px); }
+  /* the services list: rows in one card; hover fills the round arrow only */
+  .contents-list li + li { border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent); }
+  .contents-arrow {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid rgb(243 235 222 / 0.6);
+    border-radius: 50%;
+    transition: background-color 0.35s var(--ease-paper), border-color 0.35s, color 0.35s, transform 0.5s var(--ease-paper);
+  }
+  .contents-arrow svg { width: 1.1rem; height: 1.1rem; }
+  .contents-row:hover .contents-arrow { background: var(--color-ember); border-color: var(--color-ember); color: var(--color-night); transform: rotate(-45deg); }
+  @media (min-width: 768px) {
+    .contents-arrow { grid-column: auto; grid-row: auto; }
+  }
 </style>

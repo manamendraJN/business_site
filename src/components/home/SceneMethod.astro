@@ -32,7 +32,7 @@ const tilts = [-1.6, 1.2, -0.8, 1.6, -1.2];
       {steps.map((s, i) => (
         <li class="step" data-step style={`--tilt:${tilts[i % tilts.length]}deg; --shift:${i % 2 ? "2.5rem" : "0rem"}`}>
           <span class="step-num" aria-hidden="true">{i + 1}</span>
-          <div class="step-note" data-step-note>
+          <div class="step-note card-raised" data-step-note>
             <p class="eyebrow text-clay-deep">Step {i + 1}</p>
             <h3 class="mt-1 text-title">{s.title}</h3>
             <p class="mt-2">{s.text}</p>
@@ -73,28 +73,13 @@ const tilts = [-1.6, 1.2, -0.8, 1.6, -1.2];
     background: var(--color-ink);
     color: var(--color-paper);
     font-weight: 600;
-    box-shadow: 0 0 0 5px var(--color-paper-deep);
+    box-shadow: 0 0 0 5px var(--color-paper);
   }
+  /* each step is the site's card (global .card-raised) */
   .step-note {
     position: relative;
-    padding: 1.5rem 1.6rem 1.4rem;
-    background: var(--color-paper);
-    border-radius: 2px;
-    box-shadow: var(--shadow-paper);
-    transform: rotate(var(--tilt));
+    padding: 1.6rem 1.75rem 1.5rem;
     transform-origin: 50% 0%;
-  }
-  .step-note::before {
-    /* the pin */
-    content: "";
-    position: absolute;
-    top: -0.45rem;
-    left: 50%;
-    width: 0.9rem;
-    height: 0.9rem;
-    border-radius: 50%;
-    background: var(--color-clay);
-    box-shadow: 0 2px 3px rgb(30 26 21 / 0.3);
   }
   @media (min-width: 768px) {
     .method-intro { position: sticky; top: calc(var(--spacing-header) + 3rem); }
