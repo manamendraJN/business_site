@@ -84,9 +84,14 @@ function initServiceSheets(mm: gsap.MatchMedia) {
         invalidateOnRefresh: true,
       };
       ScrollTrigger.create({ ...covering, pin: true, pinSpacing: false });
+      // The sections are see-through (only the cards overlap), so once the
+      // next card has nearly covered this one, fade it out: after the hold
+      // ends it would otherwise peek out above the next card and slide up.
+      const body = section.querySelector("[data-service-body]");
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...covering, scrub: true } })
-        .fromTo(section.querySelector("[data-service-body]"), { y: 0 }, { y: 60 }, 0)
-        .fromTo(section.querySelectorAll(".service-shade"), { opacity: 0 }, { opacity: 0.85 }, 0);
+        .fromTo(body, { y: 0 }, { y: 60, duration: 1 }, 0)
+        .fromTo(section.querySelectorAll(".service-shade"), { opacity: 0 }, { opacity: 0.6, duration: 0.8 }, 0)
+        .fromTo(body, { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.8);
     });
   });
 }

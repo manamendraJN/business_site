@@ -7,10 +7,10 @@ import SceneMethod from "@/components/home/SceneMethod.astro";
 import { meta, servicesPage as sp, services, home } from "@/content/site";
 
 const tones = [
-  { bg: "bg-paper", token: "marigold", text: "text-ink", accent: "text-marigold" },
-  { bg: "bg-paper", token: "sea", text: "text-ink", accent: "text-mint" },
-  { bg: "bg-paper", token: "clay-deep", text: "text-ink", accent: "text-clay-deep" },
-  { bg: "bg-paper", token: "paper-deep", text: "text-ink", accent: "text-marigold-soft" },
+  { token: "marigold", text: "text-ink", accent: "text-marigold" },
+  { token: "sea", text: "text-ink", accent: "text-mint" },
+  { token: "clay-deep", text: "text-ink", accent: "text-clay-deep" },
+  { token: "paper-deep", text: "text-ink", accent: "text-marigold-soft" },
 ];
 ---
 <BaseLayout title={meta.services.title} description={meta.services.description}>
@@ -48,13 +48,12 @@ const tones = [
   {services.map((s, i) => {
     const t = tones[i % tones.length];
     return (
-      <section id={s.slug} class={`service-sheet relative scroll-mt-16 ${t.bg} ${t.text}`} aria-labelledby={`${s.slug}-title`} data-service-sheet>
+      <section id={s.slug} class={`service-sheet relative scroll-mt-16 ${t.text}`} aria-labelledby={`${s.slug}-title`} data-service-sheet>
         <TornEdge color={t.token} side="top" seed={100 + i} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
-        {/* dark copies that fade in when the next sheet covers this one */}
-        <TornEdge color="ink" side="top" seed={100 + i} class="service-shade absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
-        <div class="service-shade service-shade-body" aria-hidden="true"></div>
         <div class="px-gutter py-[clamp(1.5rem,3vw,2.5rem)]" data-service-body>
-          <article class="card-raised grid gap-10 p-[clamp(1.25rem,3.5vw,3rem)] lg:grid-cols-12 lg:gap-0">
+          <article class="card-raised relative grid gap-10 p-[clamp(1.25rem,3.5vw,3rem)] lg:grid-cols-12 lg:gap-0">
+            {/* darkens the card while the next card slides over it */}
+            <div class="service-shade" aria-hidden="true"></div>
             <div class="lg:col-span-6 lg:pr-12">
               <div class="flex items-center gap-5">
                 <ServiceEmblem emblem={s.emblem} class="h-20 w-20 shrink-0 md:h-24 md:w-24" />
@@ -93,13 +92,16 @@ const tones = [
 </BaseLayout>
 
 <style>
-  /* each service is its own sheet, so its shade never darkens the next one */
+  /* the sections are see-through: only the cards overlap one another */
   .service-sheet { isolation: isolate; }
-  :global(.service-shade) { opacity: 0; pointer-events: none; z-index: 5; }
-  .service-shade-body {
+  .service-shade {
     position: absolute;
-    inset: calc(clamp(18px, 3vw, 40px) - clamp(17px, 2.9vw, 39px)) 0 0 0;
-    background: var(--color-paper); /* fades into the page, no dark strip */
+    inset: -1px;
+    z-index: 5;
+    border-radius: inherit;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
   }
   /* ---- one card per service ---- */
   .service-gets li + li { border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent); }
