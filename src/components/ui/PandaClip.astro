@@ -11,6 +11,9 @@
  * - Plays only while on screen (saves data and battery), muted, inline.
  * - `once`: plays one time each time it comes into view, then holds the
  *   last frame (the footer walk-in); otherwise it loops.
+ * - `tight`: for a light background. Trims the soft cut-out edge a little
+ *   and takes the colour out of what is left, so no dark or coloured rim
+ *   shows around him on cream.
  * - Reduced motion, or no WebGL: a still, see-through picture (poster).
  * - Decorative: hidden from screen readers.
  * Files: public/video/<name>.mp4 (stacked) and <name>.webp (still).
@@ -20,10 +23,11 @@ import { PANDA_CLIPS, type PandaClipName } from "@/lib/pandaClips";
 interface Props {
   clip: PandaClipName;
   once?: boolean;
+  tight?: boolean;
   class?: string;
   [key: string]: unknown;
 }
-const { clip, once = false, class: className, ...rest } = Astro.props;
+const { clip, once = false, tight = false, class: className, ...rest } = Astro.props;
 const { file: name, width, height } = PANDA_CLIPS[clip];
 ---
 <div
@@ -32,6 +36,7 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
   data-panda-clip
   data-src={`/video/${name}.mp4`}
   data-once={once ? "" : undefined}
+  data-tight={tight ? "" : undefined}
   aria-hidden="true"
   {...rest}
 >
@@ -57,11 +62,14 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
   const VERT = `attribute vec2 p; varying vec2 uv;
     void main(){ uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }`;
   // top half = colour, bottom half = mask; output premultiplied colour
-  const FRAG = `precision mediump float; varying vec2 uv; uniform sampler2D t;
+  // tight: a higher edge cut-off, and the edge drained of colour
+  const FRAG = `precision mediump float; varying vec2 uv; uniform sampler2D t; uniform float tight;
     void main(){
       vec3 c = texture2D(t, vec2(uv.x, uv.y * 0.5)).rgb;
-      float a = texture2D(t, vec2(uv.x, 0.5 + uv.y * 0.5)).r;
-      a = smoothstep(0.04, 0.96, a);
+      float m = texture2D(t, vec2(uv.x, 0.5 + uv.y * 0.5)).r;
+      float a = smoothstep(mix(0.04, 0.5, tight), 0.98, m);
+      float edge = (1.0 - smoothstep(0.6, 1.0, m)) * tight;
+      c = mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))) * 1.15, edge);
       gl_FragColor = vec4(c * a, a);
     }`;
 
@@ -86,6 +94,7 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
     gl.useProgram(prog);
+    gl.uniform1f(gl.getUniformLocation(prog, "tight"), root.hasAttribute("data-tight") ? 1 : 0);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);

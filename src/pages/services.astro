@@ -9,10 +9,10 @@ import FaqList from "@/components/FaqList.astro";
 import { meta, servicesPage as sp, services, cta, home } from "@/content/site";
 
 const tones = [
-  { bg: "bg-[#1d170d]", token: "marigold", text: "text-ink", accent: "text-marigold" },
-  { bg: "bg-[#0c1a19]", token: "sea", text: "text-ink", accent: "text-mint" },
-  { bg: "bg-[#1f130e]", token: "clay-deep", text: "text-ink", accent: "text-clay-deep" },
-  { bg: "bg-paper-deep", token: "paper-deep", text: "text-ink", accent: "text-marigold-soft" },
+  { bg: "bg-paper", token: "marigold", text: "text-ink", accent: "text-marigold" },
+  { bg: "bg-paper", token: "sea", text: "text-ink", accent: "text-mint" },
+  { bg: "bg-paper", token: "clay-deep", text: "text-ink", accent: "text-clay-deep" },
+  { bg: "bg-paper", token: "paper-deep", text: "text-ink", accent: "text-marigold-soft" },
 ];
 ---
 <BaseLayout title={meta.services.title} description={meta.services.description}>
@@ -49,7 +49,7 @@ const tones = [
   {services.map((s, i) => {
     const t = tones[i % tones.length];
     return (
-      <section id={s.slug} class={`service-sheet relative scroll-mt-16 border-t border-paper-shade ${t.bg} ${t.text}`} aria-labelledby={`${s.slug}-title`} data-service-sheet>
+      <section id={s.slug} class={`service-sheet relative scroll-mt-16 ${t.bg} ${t.text}`} aria-labelledby={`${s.slug}-title`} data-service-sheet>
         <TornEdge color={t.token} side="top" seed={100 + i} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
         {/* dark copies that fade in when the next sheet covers this one */}
         <TornEdge color="ink" side="top" seed={100 + i} class="service-shade absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
@@ -87,7 +87,7 @@ const tones = [
   <SceneMethod />
 
   <!-- What we need + FAQ -->
-  <section class="relative border-t border-paper-shade bg-paper px-gutter py-section">
+  <section class="relative bg-paper px-gutter py-section">
     <TornEdge color="paper" side="top" seed={120} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
     <div class="grid gap-14 md:grid-cols-12">
       <aside class="md:col-span-4">
@@ -118,7 +118,7 @@ const tones = [
   .service-shade-body {
     position: absolute;
     inset: calc(clamp(18px, 3vw, 40px) - clamp(17px, 2.9vw, 39px)) 0 0 0;
-    background: #000;
+    background: var(--color-paper); /* fades into the page, no dark strip */
   }
   .contents-row { transition: padding 0.4s var(--ease-paper), background-color 0.3s; }
   .contents-row:hover { padding-left: 1rem; background: var(--color-paper-deep); }

@@ -1,0 +1,232 @@
+---
+/**
+ * AMBIENT DOTS (dark theme) — a field of dots rolling in soft waves.
+ *
+ * A wide plane of small dots, seen in perspective, rolls in slow waves
+ * (clay, marigold and teal by height). Scrolling moves the field toward you a
+ * little, and the waves lean with the mouse. The layer sits over the page with
+ * `mix-blend-mode: screen`, which can only lighten: dots show on the dark
+ * backgrounds and never cover text or buttons. It never catches clicks.
+ *
+ * - Never over the Home hero or the footer: a mask cuts the layer off at
+ *   the hero's bottom edge and the footer's top edge, with a soft fade.
+ * - Persists across page changes, so it never restarts with a jump.
+ * - Draws nothing while nothing of it is visible, or the tab is hidden.
+ * - The pandas stay clear: dots fade out in a soft oval around each one.
+ * - Frosted glass: behind any element marked [data-glass], the dots are
+ *   drawn blurred and dimmer, as if seen through frosted glass. (A CSS
+ *   backdrop blur cannot reach them, because this layer sits on top.)
+ * - Reduced motion: one still frame; no movement, no mouse.
+ */
+---
+<div class="ambient" aria-hidden="true" transition:persist="ambient-dots" data-ambient>
+  <canvas data-ambient-canvas></canvas>
+</div>
+
+<style>
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 45; /* over the page, under the chat button (50) and the header (60) */
+    pointer-events: none;
+    mix-blend-mode: screen;
+    /* --top: where the hero ends; --bottom: where the footer starts */
+    --top: 0px;
+    --bottom: 100vh;
+    -webkit-mask-image: linear-gradient(to bottom,
+      transparent var(--top), #000 calc(var(--top) + 160px),
+      #000 calc(var(--bottom) - 160px), transparent var(--bottom));
+    mask-image: linear-gradient(to bottom,
+      transparent var(--top), #000 calc(var(--top) + 160px),
+      #000 calc(var(--bottom) - 160px), transparent var(--bottom));
+  }
+  .ambient canvas { display: block; width: 100%; height: 100%; }
+</style>
+
+<script>
+  const layer = document.querySelector<HTMLElement>("[data-ambient]");
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-ambient-canvas]");
+  const ctx = canvas?.getContext("2d");
+  const glassCanvas = document.createElement("canvas");
+  const gctx = glassCanvas.getContext("2d");
+  const canBlur = !!ctx && typeof ctx.filter === "string";
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(pointer: fine)").matches;
+
+  const COLOURS = {
+    teal: [26, 140, 128],
+    clay: [224, 82, 44],
+    marigold: [244, 178, 60],
+  } as const;
+
+  let w = 0;
+  let h = 0;
+  let dpr = 1;
+  let cols = 80;
+  let rows = 38;
+  let visible = true;
+  let mouseX = 0; // -1..1, eased
+  let mouseTarget = 0;
+
+  function resize() {
+    if (!canvas) return;
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    w = Math.round(window.innerWidth * dpr);
+    h = Math.round(window.innerHeight * dpr);
+    canvas.width = w;
+    canvas.height = h;
+    glassCanvas.width = w;
+    glassCanvas.height = h;
+    const small = window.innerWidth < 700;
+    cols = small ? 46 : 84;
+    rows = small ? 30 : 40;
+  }
+
+  function draw(time: number) {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    const frosted = glass.length > 0 && gctx;
+    if (frosted) gctx.clearRect(0, 0, w, h);
+    const tt = time * 0.45;
+    mouseX += (mouseTarget - mouseX) * 0.03;
+    const gap = 0.35; // distance between rows
+    const depth = rows * gap;
+    // scrolling rolls the field toward you
+    const roll = ((window.scrollY * 0.0022) % gap + gap) % gap;
+    for (let r = 0; r < rows; r++) {
+      const z = 1 + ((r * gap - roll + depth) % depth);
+      const fade = Math.min(1, (depth + 1 - z) / 2.2); // fade the far rows in
+      for (let c = 0; c < cols; c++) {
+        const x = (c / (cols - 1) - 0.5) * 26;
+        const y =
+          Math.sin(x * 0.42 + tt + mouseX * 1.4) * Math.cos(z * 0.55 - tt * 0.7) * 0.9 +
+          Math.sin((x + z) * 0.24 + tt * 0.6) * 0.5;
+        const sx = w / 2 + (x / z) * w * 0.2;
+        const sy = h * 0.34 + ((2.4 - y) / z) * h * 0.3;
+        if (sx < -4 || sx > w + 4 || sy > h + 4) continue;
+        const k = (y + 1.4) / 2.8; // 0 = trough, 1 = crest
+        const col = k > 0.62 ? COLOURS.marigold : k > 0.35 ? COLOURS.clay : COLOURS.teal;
+        let a = Math.min(0.95, 0.24 + 1.0 / z) * (0.5 + k * 0.5) * fade;
+        if (a <= 0.01) continue;
+        // keep the panda clear: dots fade out in a soft oval around him
+        let clear = 1;
+        for (const o of holes) {
+          const dx = (sx - o.x) / o.rx;
+          const dy = (sy - o.y) / o.ry;
+          const d = dx * dx + dy * dy;
+          if (d < 1) clear = Math.min(clear, Math.max(0, (d - 0.55) / 0.45));
+        }
+        if (clear <= 0) continue;
+        a *= clear;
+        const s = Math.max(0.85, 3.1 / z) * dpr;
+        const fill = `rgba(${col[0]},${col[1]},${col[2]},${a.toFixed(3)})`;
+        // behind a glass panel: draw it on the glass layer, bigger, to blur later
+        if (frosted && glass.some((g) => sx > g.x && sx < g.x + g.w && sy > g.y && sy < g.y + g.h)) {
+          const b = s * 2.8;
+          gctx.fillStyle = fill;
+          gctx.fillRect(sx - b / 2, sy - b / 2, b, b);
+          continue;
+        }
+        ctx.fillStyle = fill;
+        ctx.fillRect(sx - s / 2, sy - s / 2, s, s);
+      }
+    }
+    if (frosted) {
+      for (const g of glass) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(g.x, g.y, g.w, g.h, g.r);
+        ctx.clip();
+        ctx.globalAlpha = canBlur ? 1 : 0.35;
+        if (canBlur) ctx.filter = `blur(${Math.round(9 * dpr)}px)`;
+        ctx.drawImage(glassCanvas, 0, 0);
+        ctx.restore();
+      }
+    }
+  }
+
+  // keep the dots off the Home hero and the footer: cut the layer at their edges
+  let hero: Element | null = null;
+  let footer: Element | null = null;
+  let pandas: Element[] = [];
+  let holes: { x: number; y: number; rx: number; ry: number }[] = [];
+  let glassEls: HTMLElement[] = [];
+  let glass: { x: number; y: number; w: number; h: number; r: number }[] = [];
+  function place() {
+    if (!layer) return;
+    const vh = window.innerHeight;
+    const top = hero ? Math.min(vh, Math.max(0, hero.getBoundingClientRect().bottom)) : 0;
+    const bottom = footer ? Math.min(vh + 200, Math.max(0, footer.getBoundingClientRect().top)) : vh + 200;
+    layer.style.setProperty("--top", `${Math.round(top)}px`);
+    layer.style.setProperty("--bottom", `${Math.round(bottom)}px`);
+    visible = bottom - top > 40;
+    holes = [];
+    glass = [];
+    for (const el of glassEls) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh || r.width === 0) continue;
+      const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      glass.push({ x: r.left * dpr, y: r.top * dpr, w: r.width * dpr, h: r.height * dpr, r: radius * dpr });
+    }
+    for (const el of pandas) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh || r.width === 0) continue;
+      holes.push({
+        x: (r.left + r.width / 2) * dpr,
+        y: (r.top + r.height / 2) * dpr,
+        rx: r.width * 0.5 * dpr,
+        ry: r.height * 0.56 * dpr,
+      });
+    }
+  }
+
+  if (layer && canvas && ctx) {
+    resize();
+    window.addEventListener("resize", () => {
+      resize();
+      place();
+      if (still) draw(0);
+    });
+    document.addEventListener("astro:page-load", () => {
+      hero = document.querySelector('[data-scene="hero-panda"]');
+      footer = document.querySelector("[data-site-footer]");
+      pandas = [...document.querySelectorAll("[data-panda-clip]")];
+      glassEls = [...document.querySelectorAll<HTMLElement>("[data-glass]")];
+      place();
+      if (still) draw(0);
+    });
+
+    if (still) {
+      let queued = false;
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            place();
+            draw(0);
+          });
+        },
+        { passive: true },
+      );
+      draw(0);
+    } else {
+      if (fine) {
+        window.addEventListener(
+          "pointermove",
+          (e) => (mouseTarget = (e.clientX / window.innerWidth - 0.5) * 2),
+          { passive: true },
+        );
+      }
+      const start = performance.now();
+      const frame = (now: number) => {
+        place();
+        if (visible && !document.hidden) draw((now - start) / 1000);
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+  }
+</script>

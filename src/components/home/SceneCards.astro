@@ -31,7 +31,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     <ul class="cs-list" role="list">
       {services.map((s, i) => (
         <li data-reveal>
-          <a href={`/services/#${s.slug}`} class="cs-card">
+          <a href={`/services/#${s.slug}`} class="cs-card" data-glass>
             <span class="cs-num serif-em" aria-hidden="true">0{i + 1}</span>
             <span class="cs-text">
               <h3 class="cs-name">{s.name}</h3>
@@ -56,9 +56,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     position: relative;
     isolation: isolate;
     padding: var(--spacing-section) var(--spacing-gutter);
-    background:
-      radial-gradient(36% 40% at 88% 55%, rgb(224 82 44 / 0.2), transparent 70%),
-      var(--color-paper);
+    background: var(--color-paper);
   }
   .cs-head { display: grid; gap: 1.5rem; }
   .cs-intro { max-width: 34ch; }
@@ -70,7 +68,8 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
   }
   .cs-list { display: grid; gap: 1rem; }
 
-  /* the big rounded cards: cream, black text */
+  /* the big rounded cards: frosted glass (the background dots show through
+     blurred: AmbientDots, [data-glass]), cream text */
   .cs-card {
     position: relative;
     display: grid;
@@ -79,27 +78,28 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     gap: 1.1rem;
     padding: 1.5rem 1.4rem;
     border-radius: var(--radius-card);
-    background: var(--color-ink);
-    color: var(--color-night);
-    box-shadow: 0 24px 50px -26px rgb(0 0 0 / 0.9);
+    border: 1px solid rgb(243 235 222 / 0.16);
+    background: linear-gradient(160deg, rgb(243 235 222 / 0.11), rgb(243 235 222 / 0.035) 60%, rgb(243 235 222 / 0.06));
+    color: var(--color-ink);
+    box-shadow: inset 0 1px 0 rgb(243 235 222 / 0.16), 0 24px 50px -26px rgb(0 0 0 / 0.9);
     transform-origin: 0% 50%;
     transition: transform 0.5s var(--ease-paper), box-shadow 0.5s var(--ease-paper), background-color 0.3s;
   }
-  .cs-num { font-size: 1.6rem; color: var(--color-clay-ink); min-width: 2.2rem; }
+  .cs-num { font-size: 1.6rem; color: var(--color-clay-deep); min-width: 2.2rem; }
   .cs-name { font-size: var(--text-title); line-height: 1.15; }
-  .cs-short { display: block; margin-top: 0.35rem; font-size: 0.98rem; line-height: 1.5; color: #4a423a; }
+  .cs-short { display: block; margin-top: 0.35rem; font-size: 0.98rem; line-height: 1.5; color: var(--color-ink-soft); }
   .cs-arrow {
     display: grid;
     place-items: center;
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    border: 1.5px solid var(--color-night);
+    border: 1.5px solid rgb(243 235 222 / 0.6);
     transition: background-color 0.35s var(--ease-paper), color 0.35s, transform 0.5s var(--ease-paper), border-color 0.35s;
   }
   .cs-arrow svg { width: 1.15rem; height: 1.15rem; }
   .cs-card:hover { transform: scale(1.025); box-shadow: var(--shadow-glow), 0 30px 60px -24px rgb(0 0 0 / 0.9); }
-  .cs-card:hover .cs-arrow { background: var(--color-ember); border-color: var(--color-ember); transform: rotate(-45deg); }
+  .cs-card:hover .cs-arrow { background: var(--color-ember); border-color: var(--color-ember); color: var(--color-night); transform: rotate(-45deg); }
 
   .cs-mascot { justify-self: end; width: min(52vw, 20rem); margin-top: -1rem; }
   .cs-mascot :global(.cs-panda) { width: 100%; filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.6)); }

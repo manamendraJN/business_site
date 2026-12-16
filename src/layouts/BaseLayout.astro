@@ -6,6 +6,7 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import PageCurtain from "@/components/PageCurtain.astro";
 import ChatHelper from "@/components/ChatHelper.astro";
+import AmbientDots from "@/components/AmbientDots.astro";
 import { business } from "@/content/site";
 
 interface Props {
@@ -77,6 +78,7 @@ const current = Astro.url.pathname;
       <slot />
     </main>
     <Footer />
+    <AmbientDots />
     <ChatHelper />
     <PageCurtain />
 

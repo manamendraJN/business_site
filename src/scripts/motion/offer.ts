@@ -86,7 +86,7 @@ function initServiceSheets(mm: gsap.MatchMedia) {
       ScrollTrigger.create({ ...covering, pin: true, pinSpacing: false });
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...covering, scrub: true } })
         .fromTo(section.querySelector("[data-service-body]"), { y: 0 }, { y: 60 }, 0)
-        .fromTo(section.querySelectorAll(".service-shade"), { opacity: 0 }, { opacity: 0.55 }, 0);
+        .fromTo(section.querySelectorAll(".service-shade"), { opacity: 0 }, { opacity: 0.85 }, 0);
     });
   });
 }
