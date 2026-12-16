@@ -1,6 +1,7 @@
 /**
- * FOOTER HANDOVER — at the end of every page, the last section holds still and
- * the footer rises over it (scroll-driven); the section darkens beneath it.
+ * FOOTER HANDOVER — at the end of every page, the last section (and any above
+ * it that are still on screen) holds still and the footer rises over it
+ * (scroll-driven); what it covers darkens beneath it.
  * Home marks its own pin ([data-footer-pin], with a [data-footer-sheet] that
  * sinks a little); on other pages the last section in <main> is used.
  * (No scaling: shrinking would show the sheet's straight side edges.)
@@ -18,28 +19,42 @@ export function initFooterHandover(mm: gsap.MatchMedia) {
   const sheet = pin.querySelector<HTMLElement>("[data-footer-sheet]") ?? (pin.matches("[data-footer-sheet]") ? pin : null);
 
   mm.add(MOTION, () => {
-    // pages without their own shade get one added here
-    let shades = Array.from(pin.querySelectorAll<HTMLElement>("[data-footer-shade]"));
-    let added: HTMLElement | null = null;
-    let madeRelative = false;
-    if (!shades.length) {
-      if (getComputedStyle(pin).position === "static") { pin.style.position = "relative"; madeRelative = true; }
-      added = document.createElement("div");
-      added.setAttribute("aria-hidden", "true");
-      Object.assign(added.style, {
+    // Everything on screen must hold still while the footer rises: when the
+    // last section is shorter than the screen, the sections above it hold too
+    // (otherwise they would scroll away and leave a gap above it).
+    const held: HTMLElement[] = [pin];
+    let total = pin.offsetHeight;
+    const tallest = Math.max(window.innerHeight, window.screen?.height ?? 0);
+    for (let el = pin.previousElementSibling as HTMLElement | null; el && total < tallest; el = el.previousElementSibling as HTMLElement | null) {
+      held.push(el);
+      total += el.offsetHeight;
+    }
+
+    // each held part darkens; parts without their own shade get one added here
+    const shades: HTMLElement[] = [];
+    const added: HTMLElement[] = [];
+    const madeRelative: HTMLElement[] = [];
+    held.forEach((el) => {
+      const own = Array.from(el.querySelectorAll<HTMLElement>("[data-footer-shade]"));
+      if (own.length) { shades.push(...own); return; }
+      if (getComputedStyle(el).position === "static") { el.style.position = "relative"; madeRelative.push(el); }
+      const shade = document.createElement("div");
+      shade.setAttribute("aria-hidden", "true");
+      Object.assign(shade.style, {
         position: "absolute", inset: "0", zIndex: "5", background: "#000",
         opacity: "0", pointerEvents: "none",
       });
-      pin.appendChild(added);
-      shades = [added];
-    }
+      el.appendChild(shade);
+      added.push(shade);
+      shades.push(shade);
+    });
 
     const covering = {
       trigger: pin,
       start: "bottom bottom",
       end: () => `+=${footer.offsetHeight}`,
     };
-    ScrollTrigger.create({ ...covering, pin: true, pinSpacing: false });
+    held.forEach((el) => ScrollTrigger.create({ ...covering, pin: el, pinSpacing: false }));
     const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...covering, scrub: true } })
       .fromTo(shades, { opacity: 0 }, { opacity: 0.55 }, 0);
     if (sheet) tl.fromTo(sheet, { y: 0 }, { y: 60 }, 0);
@@ -50,8 +65,8 @@ export function initFooterHandover(mm: gsap.MatchMedia) {
     details.forEach((d) => d.addEventListener("toggle", remeasure));
     return () => {
       details.forEach((d) => d.removeEventListener("toggle", remeasure));
-      added?.remove();
-      if (madeRelative) pin.style.position = "";
+      added.forEach((a) => a.remove());
+      madeRelative.forEach((el) => (el.style.position = ""));
     };
   });
 }

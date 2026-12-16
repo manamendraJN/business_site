@@ -83,16 +83,16 @@ const data = JSON.stringify({
     justify-content: center;
     padding: 0 1rem;
     border-radius: 999px;
-    background: var(--color-clay-deep);
-    color: var(--color-paper);
-    font-weight: 500;
+    background: var(--color-ember);
+    color: var(--color-night);
+    font-weight: 600;
     letter-spacing: 0.01em;
     /* a faint light ring keeps it visible on the deep terracotta project band */
     box-shadow: 0 0 0 1px rgb(245 238 226 / 0.25), var(--shadow-lift);
     cursor: pointer;
     transition: background-color 0.25s var(--ease-paper), transform 0.35s var(--ease-paper);
   }
-  .chat-launcher:hover { background: color-mix(in srgb, var(--color-clay-deep) 82%, var(--color-ink)); }
+  .chat-launcher:hover { background: color-mix(in srgb, var(--color-ember) 80%, var(--color-marigold)); }
   :global(html.motion) .chat-launcher:hover { transform: translateY(-2px); }
   .chat-icon { width: 1.6rem; height: 1.6rem; flex-shrink: 0; }
   .chat-icon-close { display: none; width: 1.35rem; height: 1.35rem; }
@@ -193,12 +193,12 @@ const data = JSON.stringify({
     height: 2.75rem;
     flex-shrink: 0;
     border-radius: 50%;
-    background: var(--color-clay-deep);
-    color: var(--color-paper);
+    background: var(--color-ember);
+    color: var(--color-night);
     cursor: pointer;
     transition: background-color 0.2s;
   }
-  .chat-send:hover { background: color-mix(in srgb, var(--color-clay-deep) 82%, var(--color-ink)); }
+  .chat-send:hover { background: color-mix(in srgb, var(--color-ember) 80%, var(--color-marigold)); }
 
   /* ---- Messages (built by the script, so styled globally inside .chat) ---- */
   .chat :global(.msg) {
