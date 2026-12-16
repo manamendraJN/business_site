@@ -8,27 +8,28 @@ import Logo from "@/components/ui/Logo.astro";
 import { business, nav, contact, footer, cta } from "@/content/site";
 ---
 <footer class="site-footer relative z-[5] text-ink" data-site-footer>
-  <div class="grid gap-12 px-gutter pt-24 pb-10 md:grid-cols-12">
+  <div class="grid gap-9 px-gutter pt-14 pb-6 md:grid-cols-12 md:gap-12 md:pt-24 md:pb-10">
     <div class="md:col-span-6">
       <p class="text-heading font-semibold tracking-tight">
         <Logo class="mr-[0.2em] inline-block h-[0.85em] w-[0.85em] align-[-0.08em]" />{business.shortName}<span class="text-marigold">.</span>
       </p>
       <p class="mt-4 max-w-[42ch] text-ink-soft">{footer.line}</p>
-      <a href={cta.href} class="btn-cta mt-8">{cta.label}</a>
+      <a href={cta.href} class="btn-cta mt-6 md:mt-8">{cta.label}</a>
     </div>
     <nav class="md:col-span-2" aria-label="Footer">
       <p class="eyebrow text-marigold">{footer.pagesLabel}</p>
-      <ul class="mt-2">
+      <!-- phones: the links sit in a row that wraps, so the footer stays short -->
+      <ul class="mt-2 flex flex-wrap gap-x-4 sm:gap-x-6 md:block">
         {nav.map((n) => <li><a class="inline-block py-2.5 hover:text-marigold" href={n.href}>{n.label}</a></li>)}
       </ul>
     </nav>
     <div class="md:col-span-4">
       <p class="eyebrow text-marigold">{footer.contactLabel}</p>
       <ul class="mt-2">
-        <li><a class="inline-block py-2.5 hover:text-marigold" href={`mailto:${contact.email}`}>{contact.email}</a></li>
-        <li><a class="inline-block py-2.5 hover:text-marigold" href={contact.phoneHref}>{contact.phone}</a></li>
-        <li><a class="inline-block py-2.5 hover:text-marigold" href={contact.whatsappHref} target="_blank" rel="noopener">WhatsApp {contact.whatsapp}</a></li>
-        <li class="py-2.5 text-ink-soft">{business.location}</li>
+        <li><a class="inline-block py-1.5 hover:text-marigold md:py-2.5" href={`mailto:${contact.email}`}>{contact.email}</a></li>
+        <li><a class="inline-block py-1.5 hover:text-marigold md:py-2.5" href={contact.phoneHref}>{contact.phone}</a></li>
+        <li><a class="inline-block py-1.5 hover:text-marigold md:py-2.5" href={contact.whatsappHref} target="_blank" rel="noopener">WhatsApp {contact.whatsapp}</a></li>
+        <li class="py-1.5 text-ink-soft md:py-2.5">{business.location}</li>
       </ul>
     </div>
   </div>
@@ -38,7 +39,7 @@ import { business, nav, contact, footer, cta } from "@/content/site";
     <PandaClip clip="walking" once class="footer-panda" />
   </div>
 
-  <div class="footer-bar flex flex-wrap justify-between gap-3 px-gutter py-6 text-sm text-ink-soft">
+  <div class="footer-bar flex flex-wrap justify-between gap-x-3 gap-y-1 px-gutter py-4 text-sm text-ink-soft md:py-6">
     <p>© <span data-current-year>{business.year}</span> {business.name}</p>
     <!-- always show the current year, whenever and wherever the site was built -->
     <script is:inline>
@@ -55,13 +56,16 @@ import { business, nav, contact, footer, cta } from "@/content/site";
       radial-gradient(50% 60% at 50% 115%, rgb(224 82 44 / 0.28), transparent 70%),
       #060504;
     border-top: 1px solid rgb(243 235 222 / 0.08);
+    /* a sheet rising over the last section: curved top corners */
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    box-shadow: 0 -28px 56px -8px rgb(0 0 0 / 0.65);
   }
   .footer-brand {
     position: relative;
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    margin-top: clamp(4rem, 9vw, 7rem);
+    margin-top: clamp(3.5rem, 9vw, 7rem);
     padding-inline: var(--spacing-gutter);
   }
   .footer-giant {
@@ -81,7 +85,7 @@ import { business, nav, contact, footer, cta } from "@/content/site";
     right: 4%;
     bottom: 0;
     /* a wide clip: he walks in from the left, stops and waves */
-    width: clamp(16rem, 32vw, 32rem);
+    width: clamp(13rem, 32vw, 32rem);
     -webkit-mask-image: linear-gradient(to right, transparent, #000 22%);
     mask-image: linear-gradient(to right, transparent, #000 22%);
     filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.6));

@@ -34,6 +34,8 @@
   --color-clay-deep: #f0875f;
   /* the darkest clay: for text on yellow and sand, where clay-deep is too light */
   --color-clay-ink: #7a2d16;
+  /* the curved top edge of a sheet that rises over the page (after the hero, the footer) */
+  --radius-sheet: clamp(1.75rem, 4vw, 3.5rem);
   --color-marigold: #f4b23c;
   --color-marigold-soft: #f9d68f;
   --color-dawn: #2a2018;
@@ -154,6 +156,17 @@ html.lenis, html.lenis body { height: auto; }
    SHARED COMPONENT CLASSES
    ========================================================================== */
 @layer components {
+  /* The raised dark card (service cards, project list, call to action,
+     questions): a warm fill a step lighter than the page, a faint border
+     with a lit top edge, and a deep shadow, so it stands out from the page. */
+  .card-raised {
+    background: linear-gradient(180deg, #3a322b, #2c2621);
+    border: 1px solid rgb(243 235 222 / 0.18);
+    box-shadow:
+      inset 0 1px 0 rgb(243 235 222 / 0.16),
+      0 30px 60px -20px rgb(0 0 0 / 0.95),
+      0 0 0 1px rgb(0 0 0 / 0.35);
+  }
   /* Paper grain over the whole site — one static texture, never animated */
   .grain {
     position: fixed;

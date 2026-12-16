@@ -31,7 +31,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     <ul class="cs-list" role="list">
       {services.map((s, i) => (
         <li data-reveal>
-          <a href={`/services/#${s.slug}`} class="cs-card" data-glass>
+          <a href={`/services/#${s.slug}`} class="cs-card card-raised">
             <span class="cs-num serif-em" aria-hidden="true">0{i + 1}</span>
             <span class="cs-text">
               <h3 class="cs-name">{s.name}</h3>
@@ -68,8 +68,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
   }
   .cs-list { display: grid; gap: 1rem; }
 
-  /* the big rounded cards: frosted glass (the background dots show through
-     blurred: AmbientDots, [data-glass]), cream text */
+  /* the big rounded cards: the raised dark card (global .card-raised), cream text */
   .cs-card {
     position: relative;
     display: grid;
@@ -78,10 +77,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     gap: 1.1rem;
     padding: 1.5rem 1.4rem;
     border-radius: var(--radius-card);
-    border: 1px solid rgb(243 235 222 / 0.16);
-    background: linear-gradient(160deg, rgb(243 235 222 / 0.11), rgb(243 235 222 / 0.035) 60%, rgb(243 235 222 / 0.06));
     color: var(--color-ink);
-    box-shadow: inset 0 1px 0 rgb(243 235 222 / 0.16), 0 24px 50px -26px rgb(0 0 0 / 0.9);
     transform-origin: 0% 50%;
     transition: transform 0.5s var(--ease-paper), box-shadow 0.5s var(--ease-paper), background-color 0.3s;
   }
@@ -98,7 +94,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     transition: background-color 0.35s var(--ease-paper), color 0.35s, transform 0.5s var(--ease-paper), border-color 0.35s;
   }
   .cs-arrow svg { width: 1.15rem; height: 1.15rem; }
-  .cs-card:hover { transform: scale(1.025); box-shadow: var(--shadow-glow), 0 30px 60px -24px rgb(0 0 0 / 0.9); }
+  .cs-card:hover { transform: scale(1.025); box-shadow: var(--shadow-glow), 0 30px 60px -22px rgb(0 0 0 / 0.9); border-color: rgb(240 135 95 / 0.35); }
   .cs-card:hover .cs-arrow { background: var(--color-ember); border-color: var(--color-ember); color: var(--color-night); transform: rotate(-45deg); }
 
   .cs-mascot { justify-self: end; width: min(52vw, 20rem); margin-top: -1rem; }

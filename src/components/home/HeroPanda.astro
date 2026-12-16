@@ -12,7 +12,8 @@ import PandaClip from "@/components/ui/PandaClip.astro";
  * With motion (scripts/motion/heroPanda.ts): on load the letters rise and
  * the panda steps up (all done in about 1.3 s); the layers lean toward the
  * mouse at different depths; scrolling turns the rosette and lifts the
- * layers apart. Reduced motion: the same picture, still.
+ * layers apart while the next section rises over the hero.
+ * Reduced motion: the same picture, still.
  */
 import PopText from "../ui/PopText.astro";
 import CtaButton from "../ui/CtaButton.astro";
@@ -48,9 +49,21 @@ const giant = business.shortName.toUpperCase().split("");
       <a href="/work/" class="link-ink font-semibold">{h.secondary}</a>
     </div>
   </div>
+  <!-- darkens the hero as the next section rises over it (heroPanda.ts) -->
+  <div class="hp-shade" data-hp-shade aria-hidden="true"></div>
 </section>
 
 <style>
+  .hp-shade { display: none; }
+  :global(html.motion) .hp-shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+  }
   .hero-panda {
     position: relative;
     isolation: isolate;

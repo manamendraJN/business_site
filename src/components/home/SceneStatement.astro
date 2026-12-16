@@ -39,7 +39,11 @@ const answer = splitWords(t.sub);
     position: relative;
     isolation: isolate;
     padding: var(--spacing-section) var(--spacing-gutter);
+    z-index: 2;
     background: var(--color-paper);
+    /* the sheet that rises over the hero: curved top corners, a soft shadow */
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    box-shadow: 0 -28px 56px -8px rgb(0 0 0 / 0.65);
   }
   .st-inner {
     display: grid;
