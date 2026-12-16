@@ -106,7 +106,7 @@ const data = JSON.stringify({
     .chat-launcher[aria-expanded="true"] .chat-launcher-label { display: none; }
   }
 
-  /* ---- Panel: a sheet of paper ---- */
+  /* ---- Panel: a dark raised card, like the cards on the pages ---- */
   .chat-panel {
     order: 1;
     display: flex;
@@ -114,10 +114,11 @@ const data = JSON.stringify({
     width: min(24rem, calc(100vw - 2rem));
     height: min(36rem, calc(100svh - var(--spacing-header) - 6.5rem));
     overflow: hidden;
-    background: var(--color-paper);
+    background: #1f1b17;
     color: var(--color-ink);
-    border-radius: 0.9rem;
-    box-shadow: var(--shadow-lift), 0 0 0 1px rgb(30 26 21 / 0.08);
+    border: 1px solid rgb(243 235 222 / 0.16);
+    border-radius: 1.25rem;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(0 0 0 / 0.35);
     transform-origin: 100% 100%;
   }
   .chat-panel[hidden] { display: none; }
@@ -131,8 +132,9 @@ const data = JSON.stringify({
     align-items: center;
     gap: 0.75rem;
     padding: 0.9rem 0.9rem 0.9rem 1rem;
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: linear-gradient(180deg, #3a322b, #2c2621);
+    color: var(--color-ink);
+    border-bottom: 1px solid rgb(243 235 222 / 0.12);
   }
   .chat :global(.chat-avatar) {
     display: grid;
@@ -155,7 +157,7 @@ const data = JSON.stringify({
     cursor: pointer;
     transition: background-color 0.2s;
   }
-  .chat-close:hover { background: rgb(245 238 226 / 0.14); }
+  .chat-close:hover { background: rgb(243 235 222 / 0.12); }
 
   .chat-log {
     flex: 1;
@@ -165,7 +167,8 @@ const data = JSON.stringify({
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
-    background: var(--color-paper-deep);
+    background: #1a1713;
+    scrollbar-color: #3a332c transparent;
   }
   .chat-log:focus { outline: none; }
 
@@ -173,19 +176,22 @@ const data = JSON.stringify({
     display: flex;
     gap: 0.5rem;
     padding: 0.7rem;
-    border-top: 1px solid rgb(30 26 21 / 0.1);
-    background: var(--color-paper);
+    border-top: 1px solid rgb(243 235 222 / 0.12);
+    background: #1f1b17;
   }
   .chat-form input {
     flex: 1;
     min-width: 0;
     padding: 0.65rem 0.9rem;
     border-radius: 999px;
-    border: 2px solid var(--color-paper-shade);
-    background: #fffaf2;
+    border: 1px solid rgb(243 235 222 / 0.2);
+    background: #2c2621;
+    color: var(--color-ink);
+    caret-color: var(--color-ember);
     font-size: 1rem; /* 16px stops phones from zooming in */
   }
-  .chat-form input:focus { border-color: var(--color-clay-deep); outline: none; }
+  .chat-form input::placeholder { color: var(--color-ink-soft); opacity: 0.8; }
+  .chat-form input:focus { border-color: var(--color-ember); outline: none; }
   .chat-send {
     display: grid;
     place-items: center;
@@ -210,14 +216,15 @@ const data = JSON.stringify({
   }
   .chat :global(.msg-bot) {
     align-self: flex-start;
-    background: var(--color-paper);
+    background: linear-gradient(180deg, #3a322b, #2c2621);
+    border: 1px solid rgb(243 235 222 / 0.12);
     border-bottom-left-radius: 0.25rem;
-    box-shadow: var(--shadow-dull);
   }
   .chat :global(.msg-user) {
     align-self: flex-end;
-    background: var(--color-sea);
-    color: var(--color-paper);
+    background: var(--color-ember);
+    color: var(--color-night);
+    font-weight: 500;
     border-bottom-right-radius: 0.25rem;
   }
   :global(html.motion) .chat :global(.msg) { animation: chat-msg 0.35s var(--ease-paper); }
@@ -235,7 +242,7 @@ const data = JSON.stringify({
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .chat :global(.msg a:hover) { color: var(--color-clay); }
+  .chat :global(.msg a:hover) { color: var(--color-marigold); }
   .chat :global(.msg-links) { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
 
   .chat :global(.chips) { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -243,7 +250,7 @@ const data = JSON.stringify({
     padding: 0.45rem 0.8rem;
     border-radius: 999px;
     border: 1px solid var(--color-clay-deep);
-    background: var(--color-paper);
+    background: transparent;
     color: var(--color-clay-deep);
     font-size: 0.85rem;
     font-weight: 500;
@@ -252,8 +259,8 @@ const data = JSON.stringify({
     cursor: pointer;
     transition: background-color 0.2s, color 0.2s;
   }
-  .chat :global(.chip:hover) { background: var(--color-clay-deep); color: var(--color-paper); }
-  .chat :global(.chip-quiet) { border-color: var(--color-paper-shade); color: var(--color-ink-soft); }
+  .chat :global(.chip:hover) { background: var(--color-ember); border-color: var(--color-ember); color: var(--color-night); }
+  .chat :global(.chip-quiet) { border-color: rgb(243 235 222 / 0.22); color: var(--color-ink-soft); }
 
   .chat :global(.typing) { display: inline-flex; gap: 0.3rem; padding: 0.85rem 1rem; }
   .chat :global(.typing i) {
