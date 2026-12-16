@@ -31,6 +31,9 @@ export const contact = {
   email: "depthwyn@gmail.com",
   phone: "+94 76 439 0987",
   phoneHref: "tel:+94764390987",
+  // a second number, shown after the first (no label of its own)
+  phone2: "+94 75 035 6705",
+  phone2Href: "tel:+94750356705",
   whatsapp: "+94 76 868 5811",
   // international format, digits only
   whatsappHref: "https://wa.me/94768685811",
@@ -673,6 +676,7 @@ export const chatbot = {
       list: [
         { label: "WhatsApp", note: contact.whatsapp, href: whatsappWith("Hi Depthwyn, I found your website and have a question.") },
         { label: "Phone", note: contact.phone, href: contact.phoneHref },
+        { label: "Phone", note: contact.phone2, href: contact.phone2Href },
         { label: "Email", note: contact.email, href: `mailto:${contact.email}` },
       ],
       links: [{ label: "Send an enquiry", href: "/contact/" }],
