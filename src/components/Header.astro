@@ -117,17 +117,17 @@ const isActive = (href: string) => (href === "/" ? current === "/" : current.sta
     gap: 0.5rem;
     padding: 1.15rem 1rem 0.75rem;
     border-radius: 0 0 0.6rem 0.6rem;
-    background: linear-gradient(180deg, #2c2621, #3a322b);
+    background: linear-gradient(180deg, #262626, #333333);
     color: var(--color-ink);
     font-weight: 500;
     font-size: 0.95rem;
     letter-spacing: 0.01em;
     line-height: 1;
     white-space: nowrap;
-    border: 1px solid rgb(243 235 222 / 0.16);
+    border: 1px solid rgb(242 242 242 / 0.16);
     border-top: 0;
     box-shadow:
-      inset 0 -1px 0 rgb(243 235 222 / 0.1),
+      inset 0 -1px 0 rgb(242 242 242 / 0.1),
       0 14px 28px -10px rgb(0 0 0 / 0.85);
     transition: transform 0.35s var(--ease-paper), background-color 0.25s;
   }
@@ -137,9 +137,9 @@ const isActive = (href: string) => (href === "/" ? current === "/" : current.sta
 
   .tab-nav { display: none; gap: 0.4rem; }
   .tab-page { padding-top: 1rem; }
-  .tab-page:hover { background: linear-gradient(180deg, #342d27, #463d35); }
+  .tab-page:hover { background: linear-gradient(180deg, #2e2e2e, #424242); }
   .tab-page.is-active {
-    background: linear-gradient(180deg, #3a322b, #4a4038);
+    background: linear-gradient(180deg, #333333, #404040);
     border-color: rgb(240 135 95 / 0.45);
     color: var(--color-clay-deep);
     padding-top: 1.4rem;

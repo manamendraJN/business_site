@@ -16,14 +16,14 @@
      paper-raised cards and panels
      paper-shade lines and borders
      ink-soft    secondary text (8:1 on the page) */
-  --color-ink: #f3ebde;
-  --color-ink-soft: #b9ad9c;
-  --color-paper: #0e0c0a;
-  --color-paper-deep: #15120f;
-  --color-paper-raised: #1f1b17;
-  --color-paper-shade: #3a332c;
+  --color-ink: #f2f2f2;
+  --color-ink-soft: #a9a9a9;
+  --color-paper: #0c0c0c;
+  --color-paper-deep: #141414;
+  --color-paper-raised: #1c1c1c;
+  --color-paper-shade: #363636;
   /* the black text used on light surfaces (cream cards, marigold, clay) */
-  --color-night: #0e0c0a;
+  --color-night: #0c0c0c;
 
   /* Warm accents */
   --color-clay-soft: #eb8d6b;
@@ -38,7 +38,7 @@
   --radius-sheet: clamp(1.75rem, 4vw, 3.5rem);
   --color-marigold: #f4b23c;
   --color-marigold-soft: #f9d68f;
-  --color-dawn: #2a2018;
+  --color-dawn: #222222;
   --color-blush: #f2b2a0;
   --color-rose: #c8475e;
 
@@ -91,8 +91,8 @@
   --spacing-header: 4.5rem;
 
   /* Paper shadows — the shared lighting (light from top-left) */
-  --shadow-paper: 0 0 0 1px rgb(243 235 222 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.7);
-  --shadow-lift: 0 0 0 1px rgb(243 235 222 / 0.08), 0 34px 70px -28px rgb(0 0 0 / 0.85);
+  --shadow-paper: 0 0 0 1px rgb(242 242 242 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 0 0 1px rgb(242 242 242 / 0.08), 0 34px 70px -28px rgb(0 0 0 / 0.85);
   /* the warm glow behind lit things (buttons, the mascot) */
   --shadow-glow: 0 0 0 1px rgb(240 135 95 / 0.35), 0 18px 50px -12px rgb(224 82 44 / 0.45);
   --shadow-dull: 0 1px 3px rgb(0 0 0 / 0.12);
@@ -161,10 +161,10 @@ html.lenis, html.lenis body { height: auto; }
      corners. Hover never moves a card; only its round icon fills orange. */
   .card-raised {
     border-radius: var(--radius-card);
-    background: linear-gradient(180deg, #3a322b, #2c2621);
-    border: 1px solid rgb(243 235 222 / 0.18);
+    background: linear-gradient(180deg, #333333, #262626);
+    border: 1px solid rgb(242 242 242 / 0.18);
     box-shadow:
-      inset 0 1px 0 rgb(243 235 222 / 0.16),
+      inset 0 1px 0 rgb(242 242 242 / 0.16),
       0 30px 60px -20px rgb(0 0 0 / 0.95),
       0 0 0 1px rgb(0 0 0 / 0.35);
   }
@@ -227,8 +227,8 @@ html.lenis, html.lenis body { height: auto; }
   .layer svg { width: 100%; height: 100%; }
   /* Atmospheric distance: far layers are softer and lighter */
   .layer-far { filter: blur(1.5px) saturate(0.8); opacity: 0.85; }
-  .layer-mid { filter: drop-shadow(0 14px 14px rgb(30 26 21 / 0.22)); }
-  .layer-near { filter: drop-shadow(0 22px 22px rgb(30 26 21 / 0.3)); }
+  .layer-mid { filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.22)); }
+  .layer-near { filter: drop-shadow(0 22px 22px rgb(0 0 0 / 0.3)); }
 
   /* Primary call to action */
   .btn-cta {
