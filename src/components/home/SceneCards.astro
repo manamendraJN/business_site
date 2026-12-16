@@ -78,8 +78,6 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     padding: 1.5rem 1.4rem;
     border-radius: var(--radius-card);
     color: var(--color-ink);
-    transform-origin: 0% 50%;
-    transition: transform 0.5s var(--ease-paper), box-shadow 0.5s var(--ease-paper), background-color 0.3s;
   }
   .cs-num { font-size: 1.6rem; color: var(--color-clay-deep); min-width: 2.2rem; }
   .cs-name { font-size: var(--text-title); line-height: 1.15; }
@@ -94,7 +92,8 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     transition: background-color 0.35s var(--ease-paper), color 0.35s, transform 0.5s var(--ease-paper), border-color 0.35s;
   }
   .cs-arrow svg { width: 1.15rem; height: 1.15rem; }
-  .cs-card:hover { transform: scale(1.025); box-shadow: var(--shadow-glow), 0 30px 60px -22px rgb(0 0 0 / 0.9); border-color: rgb(240 135 95 / 0.35); }
+  /* hover, the same on every card: the card stays still, only the round
+     icon fills orange (and the arrow tilts up) */
   .cs-card:hover .cs-arrow { background: var(--color-ember); border-color: var(--color-ember); color: var(--color-night); transform: rotate(-45deg); }
 
   .cs-mascot { justify-self: end; width: min(52vw, 20rem); margin-top: -1rem; }

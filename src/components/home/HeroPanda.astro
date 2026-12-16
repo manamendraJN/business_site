@@ -26,7 +26,9 @@ const giant = business.shortName.toUpperCase().split("");
 <section data-scene="hero-panda" class="hero-panda" data-parallax-root>
   <div class="hp-glow" aria-hidden="true"></div>
   <div class="hp-rosette-wrap" data-depth="0.1" aria-hidden="true">
-    <div class="hp-rosette" data-hp-rosette style={`--rosette: url(${rosette.src})`}></div>
+    <div class="hp-rosette-spin">
+      <div class="hp-rosette" data-hp-rosette style={`--rosette: url(${rosette.src})`}></div>
+    </div>
   </div>
 
   <div class="hp-giant-wrap" data-depth="0.18" aria-hidden="true">
@@ -65,6 +67,8 @@ const giant = business.shortName.toUpperCase().split("");
     pointer-events: none;
   }
   .hero-panda {
+    /* the panda's width: the rosette is placed from it, to sit behind him */
+    --panda-w: min(clamp(14rem, 26vw, 27rem), 38.7svh);
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -85,15 +89,29 @@ const giant = business.shortName.toUpperCase().split("");
   }
 
   /* the Sinhala rosette: a greyscale picture used as a mask over clay */
+  /* The rosette's centre point sits on the panda's chest: the same left as
+     the panda, and up from the bottom by his height (width / 0.45) x 0.58.
+     The wrapper is only that point (the mouse drift moves it); the ring
+     is centred on it, and turns slowly by itself (one turn in 2 minutes). */
   .hp-rosette-wrap {
     position: absolute;
     z-index: -2;
     left: 63%;
-    top: 52%;
-    width: min(118vh, 92vw);
-    aspect-ratio: 1;
-    translate: -50% -50%;
+    bottom: calc(var(--panda-w) * 1.29);
+    width: 0;
+    height: 0;
+    --ring: min(118vh, 92vw);
   }
+  .hp-rosette-spin {
+    position: absolute;
+    left: calc(var(--ring) / -2);
+    top: calc(var(--ring) / -2);
+    width: var(--ring);
+    height: var(--ring);
+  }
+  :global(html.motion) .hp-rosette-spin { animation: hp-spin 120s linear infinite; }
+  @keyframes hp-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .hp-rosette-spin { animation: none !important; } }
   .hp-rosette {
     width: 100%;
     height: 100%;
@@ -139,7 +157,7 @@ const giant = business.shortName.toUpperCase().split("");
     left: 63%;
     bottom: 0;
     /* never taller than 86svh: the width follows the clip's shape (0.45) */
-    width: min(clamp(14rem, 26vw, 27rem), 38.7svh);
+    width: var(--panda-w);
     translate: -50% 0;
   }
   .hp-mascot { transform-origin: 50% 100%; }
@@ -171,8 +189,9 @@ const giant = business.shortName.toUpperCase().split("");
       min-height: 0;
       padding: calc(var(--spacing-header) + 1.75rem) var(--spacing-gutter) 0;
     }
-    .hp-mascot-wrap { left: 50%; width: min(60vw, 20rem, 21.6svh); }
-    .hp-rosette-wrap { left: 50%; top: auto; bottom: -20svh; width: 140vw; translate: -50% 0; }
+    .hero-panda { --panda-w: min(60vw, 20rem, 21.6svh); }
+    .hp-mascot-wrap { left: 50%; }
+    .hp-rosette-wrap { left: 50%; --ring: min(130vw, 72svh); }
     .hp-glow {
       background:
         radial-gradient(70% 34% at 50% 82%, rgb(224 82 44 / 0.4), transparent 70%),

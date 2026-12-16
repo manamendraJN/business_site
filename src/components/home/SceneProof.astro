@@ -112,7 +112,6 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     column-gap: 1rem;
     min-height: 4.5rem;
     padding: 1rem 0.25rem;
-    transition: padding 0.45s var(--ease-paper), color 0.3s;
   }
   .index-num { color: var(--color-clay-deep); font-size: 1.15rem; }
   .index-name { grid-column: 2; }
@@ -131,8 +130,9 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     transition: background-color 0.3s var(--ease-paper), color 0.3s var(--ease-paper), transform 0.45s var(--ease-paper);
   }
   .index-arrow svg { width: 1.1rem; height: 1.1rem; }
-  .index-row:hover { color: var(--color-clay-deep); }
-  .index-row:hover .index-arrow { background: var(--color-clay-deep); border-color: var(--color-clay-deep); color: var(--color-paper); transform: rotate(-45deg); }
+  /* hover, the same on every card: the row stays still, only the round
+     arrow fills orange and tilts up */
+  .index-row:hover .index-arrow { background: var(--color-ember); border-color: var(--color-ember); color: var(--color-night); transform: rotate(-45deg); }
   .index-row:focus-visible { outline-offset: 2px; }
   @media (min-width: 768px) {
     .index-row { grid-template-columns: 4rem minmax(0, 1.4fr) minmax(0, 1fr) auto auto; column-gap: 1.5rem; min-height: 5.5rem; }
@@ -150,7 +150,6 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
       text-transform: uppercase;
     }
     .index-arrow { grid-column: auto; grid-row: auto; }
-    .index-row:hover { padding-left: 1rem; }
   }
 
   /* the floating preview: computers only; scripts/motion/proof.ts moves it */

@@ -7,8 +7,8 @@
  * still and the next section rises over it as a new sheet. While it is
  * covered, its layers separate (the words lift and fade, the giant word
  * drifts up, the panda lifts, the rosette turns) and it sinks into shade.
- * All the time: the Sinhala rosette turns slowly on its own (one turn in
- * two minutes), on top of the turn that scrolling adds.
+ * All the time: the Sinhala rosette turns slowly on its own (a CSS
+ * animation in HeroPanda.astro), on top of the turn that scrolling adds.
  * The drift toward the mouse comes from initParallax (data-depth); on top of
  * that the panda tilts a little toward the pointer, as if he is watching it.
  * Breathing and blinking live in components/ui/AlivePanda.astro.
@@ -38,10 +38,6 @@ export function initHeroPanda(mm: gsap.MatchMedia) {
       .from(letters, { yPercent: 105, duration: 0.85, stagger: 0.05 }, 0.1)
       .from(mascot, { y: 70, opacity: 0, scale: 0.94, duration: 0.95 }, 0.25)
       .from(fades, { y: 18, opacity: 0, duration: 0.7, stagger: 0.1 }, 0.55);
-
-    // the rosette turns slowly by itself, even when nobody scrolls (on its
-    // wrapper, so it adds to the scroll turn on the rosette inside)
-    gsap.to(hero.querySelector(".hp-rosette-wrap"), { rotation: 360, duration: 120, ease: "none", repeat: -1 });
 
     // hold the hero (from its top, or once all of it is seen if it is taller
     // than the screen) while the next section rises over it
