@@ -48,12 +48,12 @@ const tones = [
   {services.map((s, i) => {
     const t = tones[i % tones.length];
     return (
-      <section id={s.slug} class={`service-sheet relative scroll-mt-16 ${t.text}`} aria-labelledby={`${s.slug}-title`} data-service-sheet>
+      <section id={s.slug} class={`card-sheet relative scroll-mt-16 ${t.text}`} aria-labelledby={`${s.slug}-title`} data-card-sheet>
         <TornEdge color={t.token} side="top" seed={100 + i} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
-        <div class="px-gutter py-[clamp(1.5rem,3vw,2.5rem)]" data-service-body>
+        <div class="px-gutter py-[clamp(1.5rem,3vw,2.5rem)]" data-card-body>
           <article class="card-raised relative grid gap-10 p-[clamp(1.25rem,3.5vw,3rem)] lg:grid-cols-12 lg:gap-0">
             {/* darkens the card while the next card slides over it */}
-            <div class="service-shade" aria-hidden="true"></div>
+            <div class="card-shade" aria-hidden="true"></div>
             <div class="lg:col-span-6 lg:pr-12">
               <div class="flex items-center gap-5">
                 <ServiceEmblem emblem={s.emblem} class="h-20 w-20 shrink-0 md:h-24 md:w-24" />
@@ -92,17 +92,6 @@ const tones = [
 </BaseLayout>
 
 <style>
-  /* the sections are see-through: only the cards overlap one another */
-  .service-sheet { isolation: isolate; }
-  .service-shade {
-    position: absolute;
-    inset: -1px;
-    z-index: 5;
-    border-radius: inherit;
-    background: #000;
-    opacity: 0;
-    pointer-events: none;
-  }
   /* ---- one card per service ---- */
   .service-gets li + li { border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent); }
   @media (min-width: 1024px) {

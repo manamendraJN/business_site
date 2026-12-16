@@ -48,9 +48,12 @@ const outArrow = "M8 16L17 7M9 7h8v8";
   {projects.map((p, i) => {
     const b = bands[p.world];
     return (
-      <section id={p.slug} class="relative scroll-mt-24 bg-paper px-gutter py-[clamp(1.5rem,3vw,2.5rem)] text-ink" aria-labelledby={`${p.slug}-title`}>
+      <section id={p.slug} class="card-sheet relative scroll-mt-24 text-ink" aria-labelledby={`${p.slug}-title`} data-card-sheet>
         <TornEdge color={b.token} side="top" seed={70 + i} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
-        <article class="card-raised p-[clamp(1.25rem,3.5vw,3rem)]">
+        <div class="px-gutter py-[clamp(1.5rem,3vw,2.5rem)]" data-card-body>
+        <article class="card-raised relative p-[clamp(1.25rem,3.5vw,3rem)]">
+          {/* darkens the card while the next card slides over it */}
+          <div class="card-shade" aria-hidden="true"></div>
           <div class="grid items-center gap-10 lg:grid-cols-12">
             <div class="lg:col-span-5">
               <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -100,6 +103,7 @@ const outArrow = "M8 16L17 7M9 7h8v8";
             </div>
           </div>
         </article>
+        </div>
       </section>
     );
   })}

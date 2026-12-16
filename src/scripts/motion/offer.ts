@@ -5,11 +5,10 @@
  * next one rises over it; the covered sheet shrinks and darkens. Each
  * emblem lifts off its sheet as the sheet arrives.
  *
- * Services page: the detailed service sections are taller than the screen,
- * so each one is held still once its bottom reaches the bottom of the
- * screen, and the next section rises over it with its torn edge. The
- * covered section sinks back and darkens (no shrinking: these sheets are
- * full width, and shrinking would show their straight side edges).
+ * Services and Work pages ([data-card-sheet]): each card is held still once
+ * its bottom reaches the bottom of the screen (or at the top if it is
+ * shorter), and the next card slides over it. The sections are see-through,
+ * so only the cards overlap; the covered card sinks back, darkens and fades.
  */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -17,7 +16,7 @@ import { MOTION } from "./common";
 
 export function initOffer(mm: gsap.MatchMedia) {
   initHomeSheets(mm);
-  initServiceSheets(mm);
+  initCardSheets(mm);
 }
 
 function initHomeSheets(mm: gsap.MatchMedia) {
@@ -65,8 +64,9 @@ function initHomeSheets(mm: gsap.MatchMedia) {
   });
 }
 
-function initServiceSheets(mm: gsap.MatchMedia) {
-  const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-service-sheet]"));
+// Services and Work: each card holds while the next card slides over it
+function initCardSheets(mm: gsap.MatchMedia) {
+  const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-card-sheet]"));
   if (sections.length < 2) return;
 
   mm.add(MOTION, () => {
@@ -87,10 +87,10 @@ function initServiceSheets(mm: gsap.MatchMedia) {
       // The sections are see-through (only the cards overlap), so once the
       // next card has nearly covered this one, fade it out: after the hold
       // ends it would otherwise peek out above the next card and slide up.
-      const body = section.querySelector("[data-service-body]");
+      const body = section.querySelector("[data-card-body]");
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...covering, scrub: true } })
         .fromTo(body, { y: 0 }, { y: 60, duration: 1 }, 0)
-        .fromTo(section.querySelectorAll(".service-shade"), { opacity: 0 }, { opacity: 0.6, duration: 0.8 }, 0)
+        .fromTo(section.querySelectorAll(".card-shade"), { opacity: 0 }, { opacity: 0.6, duration: 0.8 }, 0)
         .fromTo(body, { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.8);
     });
   });
