@@ -1,15 +1,14 @@
 ---
+import PandaClip from "@/components/ui/PandaClip.astro";
 /**
  * STATEMENT (dark theme) — the words light up as you scroll.
  * The question and the answer from "the turn" (home.turn in site.ts), set
  * large. Every word starts dim and brightens in reading order as the
- * section passes (scripts/motion/statement.ts). Beside it, our panda at his
- * laptop. Without motion, or with reduced motion, every word is bright.
+ * section passes (scripts/motion/statement.ts). Beside it, a looping video
+ * of our panda typing at his laptop (public/video/panda-typing.mp4). Without motion, or with reduced motion, every word is bright.
  */
-import { Image } from "astro:assets";
 import { splitWords } from "@/lib/text";
 import { home } from "@/content/site";
-import panda from "../../assets/panda/panda-laptop.png";
 
 const t = home.turn;
 const question = splitWords(t.headline);
@@ -30,7 +29,7 @@ const answer = splitWords(t.sub);
       </p>
     </div>
     <div class="st-mascot" aria-hidden="true">
-      <Image src={panda} alt="" widths={[320, 480, 720]} sizes="(min-width: 900px) 26vw, 56vw" loading="lazy" class="st-panda" />
+      <PandaClip clip="typing" class="st-panda" />
     </div>
   </div>
 </section>
@@ -68,11 +67,7 @@ const answer = splitWords(t.sub);
   }
   .st-word { transition: none; }
   .st-mascot { justify-self: center; width: min(56vw, 22rem); }
-  .st-mascot :global(.st-panda) {
-    width: 100%;
-    height: auto;
-    filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.6));
-  }
+  .st-mascot :global(.st-panda) { width: 100%; filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.6)); }
   @media (min-width: 900px) {
     .st-inner { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 4rem; }
     .st-mascot { width: min(100%, 26rem); }

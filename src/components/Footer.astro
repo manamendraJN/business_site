@@ -1,12 +1,11 @@
 ---
+import PandaClip from "@/components/ui/PandaClip.astro";
 /**
  * Footer (dark theme): near-black, our panda waving goodbye, and the
  * brand name in giant wide letters along the bottom edge.
  */
-import { Image } from "astro:assets";
 import Logo from "@/components/ui/Logo.astro";
 import { business, nav, contact, footer, cta } from "@/content/site";
-import panda from "../assets/panda/panda-waving.png";
 ---
 <footer class="site-footer relative z-[5] text-ink" data-site-footer>
   <div class="grid gap-12 px-gutter pt-24 pb-10 md:grid-cols-12">
@@ -36,7 +35,7 @@ import panda from "../assets/panda/panda-waving.png";
 
   <div class="footer-brand" aria-hidden="true">
     <p class="footer-giant">{business.shortName.toUpperCase()}</p>
-    <Image src={panda} alt="" widths={[220, 360]} sizes="(min-width: 768px) 13rem, 8rem" loading="lazy" class="footer-panda" />
+    <PandaClip clip="walking" once class="footer-panda" />
   </div>
 
   <div class="footer-bar flex flex-wrap justify-between gap-3 px-gutter py-6 text-sm text-ink-soft">
@@ -79,10 +78,12 @@ import panda from "../assets/panda/panda-waving.png";
   }
   .footer-brand :global(.footer-panda) {
     position: absolute;
-    right: 7%;
+    right: 4%;
     bottom: 0;
-    width: clamp(5.5rem, 10vw, 10rem);
-    height: auto;
+    /* a wide clip: he walks in from the left, stops and waves */
+    width: clamp(16rem, 32vw, 32rem);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 22%);
+    mask-image: linear-gradient(to right, transparent, #000 22%);
     filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.6));
   }
   .footer-bar { border-top: 1px solid rgb(243 235 222 / 0.08); }

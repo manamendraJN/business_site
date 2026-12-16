@@ -1,4 +1,5 @@
 ---
+import PandaClip from "@/components/ui/PandaClip.astro";
 /**
  * SCENE 3 — THE PROOF (short version for Home)
  * Title: "Our work"
@@ -12,7 +13,6 @@
 import { Image } from "astro:assets";
 import PopText from "../ui/PopText.astro";
 import CtaButton from "../ui/CtaButton.astro";
-import pandaThumbs from "../../assets/panda/panda-thumbsup.png";
 import { home, projects, cta } from "@/content/site";
 
 const p = home.proof;
@@ -67,7 +67,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
       <p class="mt-4 max-w-[40ch] text-lead">{c.text}</p>
       <CtaButton href={cta.href} label={c.button} class="proof-cta-btn mt-8" />
     </div>
-    <Image src={pandaThumbs} alt="" widths={[300, 460, 640]} sizes="(min-width: 768px) 24vw, 46vw" loading="lazy" class="proof-cta-panda" />
+    <PandaClip clip="thumbsup" class="proof-cta-panda" />
   </div>
 </section>
 
@@ -96,14 +96,13 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
   .proof-cta :global(.proof-cta-btn:hover) { background: #000; box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.8); }
   .proof-cta :global(.proof-cta-panda) {
     justify-self: center;
-    width: min(60vw, 17rem);
-    height: auto;
+    width: min(52vw, 13rem);
     margin-top: -1rem;
     filter: drop-shadow(0 20px 30px rgb(60 20 8 / 0.5));
   }
   @media (min-width: 768px) {
     .proof-cta { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); padding-right: clamp(1rem, 3vw, 3rem); }
-    .proof-cta :global(.proof-cta-panda) { width: min(100%, 21rem); margin-top: -5rem; justify-self: end; }
+    .proof-cta :global(.proof-cta-panda) { width: min(100%, 15.5rem); margin-top: -6rem; justify-self: end; }
   }
 
   /* ---- Project index ---- */

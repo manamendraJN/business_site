@@ -1,14 +1,13 @@
 ---
+import PandaClip from "@/components/ui/PandaClip.astro";
 /**
  * SERVICES (dark theme) — big rounded cream cards, and our panda pointing
  * at them. Each card links to its full details on the Services page.
  * Hover (computers): the card grows a little and its arrow lights up.
  * On computers the panda stays beside the cards while they scroll past.
  */
-import { Image } from "astro:assets";
 import PopText from "../ui/PopText.astro";
 import { home, services } from "@/content/site";
-import panda from "../../assets/panda/panda-pointing.png";
 
 const o = home.offer;
 const arrow = "M5 12h13M13 6l6 6-6 6";
@@ -47,7 +46,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
       ))}
     </ul>
     <div class="cs-mascot" aria-hidden="true">
-      <Image src={panda} alt="" widths={[320, 520, 760]} sizes="(min-width: 900px) 28vw, 52vw" loading="lazy" class="cs-panda" />
+      <PandaClip clip="pointing" class="cs-panda" />
     </div>
   </div>
 </section>
@@ -103,7 +102,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
   .cs-card:hover .cs-arrow { background: var(--color-ember); border-color: var(--color-ember); transform: rotate(-45deg); }
 
   .cs-mascot { justify-self: end; width: min(52vw, 20rem); margin-top: -1rem; }
-  .cs-mascot :global(.cs-panda) { width: 100%; height: auto; filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.6)); }
+  .cs-mascot :global(.cs-panda) { width: 100%; filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.6)); }
 
   @media (min-width: 640px) {
     .cs-card { padding: 2rem 2rem 2rem 1.8rem; gap: 1.6rem; }
@@ -116,6 +115,6 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
     .cs-list { gap: 1.25rem; }
     .cs-card { padding: 2.25rem 2.5rem 2.25rem 2.25rem; }
     /* the panda stays beside the cards, pointing at them */
-    .cs-mascot { position: sticky; top: calc(50svh - 15rem); justify-self: center; width: min(100%, 24rem); margin-top: 0; }
+    .cs-mascot { position: sticky; top: calc(50svh - 16rem); justify-self: center; width: min(100%, 19.5rem); margin-top: 0; }
   }
 </style>

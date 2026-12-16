@@ -1,0 +1,198 @@
+---
+/**
+ * A short video of our panda with a see-through background.
+ *
+ * The clips were made with Canva AI video from our own panda pictures, then
+ * the panda was cut out frame by frame. Each file in public/video/ is a
+ * "stacked alpha" video: the colour picture on the top half and the
+ * see-through mask on the bottom half. A tiny WebGL shader joins the two, so
+ * the panda stands on the page with nothing behind him, in every browser.
+ *
+ * - Plays only while on screen (saves data and battery), muted, inline.
+ * - `once`: plays one time each time it comes into view, then holds the
+ *   last frame (the footer walk-in); otherwise it loops.
+ * - Reduced motion, or no WebGL: a still, see-through picture (poster).
+ * - Decorative: hidden from screen readers.
+ * Files: public/video/<name>.mp4 (stacked) and <name>.webp (still).
+ */
+import { PANDA_CLIPS, type PandaClipName } from "@/lib/pandaClips";
+
+interface Props {
+  clip: PandaClipName;
+  once?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const { clip, once = false, class: className, ...rest } = Astro.props;
+const { file: name, width, height } = PANDA_CLIPS[clip];
+---
+<div
+  class:list={["panda-clip", className]}
+  style={`aspect-ratio:${width} / ${height}`}
+  data-panda-clip
+  data-src={`/video/${name}.mp4`}
+  data-once={once ? "" : undefined}
+  aria-hidden="true"
+  {...rest}
+>
+  <img class="pc-still" src={`/video/${name}.webp`} alt="" width={width} height={height} loading="lazy" decoding="async" />
+  <canvas class="pc-canvas" width={width} height={height}></canvas>
+</div>
+
+<style>
+  .panda-clip { position: relative; }
+  .pc-still,
+  .pc-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .pc-canvas { opacity: 0; transition: opacity 0.25s; }
+  .panda-clip.is-playing .pc-canvas { opacity: 1; }
+  .panda-clip.is-playing .pc-still { opacity: 0; }
+</style>
+
+<script>
+  const VERT = `attribute vec2 p; varying vec2 uv;
+    void main(){ uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }`;
+  // top half = colour, bottom half = mask; output premultiplied colour
+  const FRAG = `precision mediump float; varying vec2 uv; uniform sampler2D t;
+    void main(){
+      vec3 c = texture2D(t, vec2(uv.x, uv.y * 0.5)).rgb;
+      float a = texture2D(t, vec2(uv.x, 0.5 + uv.y * 0.5)).r;
+      a = smoothstep(0.04, 0.96, a);
+      gl_FragColor = vec4(c * a, a);
+    }`;
+
+  type Player = { stop: () => void };
+  let players: Player[] = [];
+  let near: IntersectionObserver | undefined;
+  let seen: IntersectionObserver | undefined;
+
+  function makePlayer(root: HTMLElement): Player | null {
+    const canvas = root.querySelector("canvas")!;
+    const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+    if (!gl) return null;
+    const sh = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    const once = root.hasAttribute("data-once");
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.loop = !once;
+    video.preload = "auto";
+    video.crossOrigin = "anonymous";
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.src = root.dataset.src!;
+
+    let raf = 0;
+    const draw = () => {
+      if (video.readyState < 2) return;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      root.classList.add("is-playing");
+    };
+    const loop = () => {
+      draw();
+      if (!video.paused && !video.ended) raf = requestAnimationFrame(loop);
+    };
+    video.addEventListener("playing", () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    });
+    video.addEventListener("ended", draw);
+    video.addEventListener("seeked", draw);
+
+    const show = (on: boolean) => {
+      if (on) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        // a walk-in starts again from the beginning next time it is seen
+        if (once && video.currentTime > 0) video.currentTime = 0;
+      }
+    };
+    (root as HTMLElement & { _show?: (on: boolean) => void })._show = show;
+
+    return {
+      stop() {
+        cancelAnimationFrame(raf);
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      },
+    };
+  }
+
+  function startClips() {
+    stopClips();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const roots = document.querySelectorAll<HTMLElement>("[data-panda-clip]");
+    if (!roots.length) return;
+    type El = HTMLElement & { _show?: (on: boolean) => void; _made?: boolean };
+    // 1. load the clip a little before it scrolls into view
+    near = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const el = e.target as El;
+          if (e.isIntersecting && !el._made) {
+            el._made = true;
+            const p = makePlayer(el);
+            if (p) players.push(p);
+            seen?.unobserve(el);
+            seen?.observe(el); // re-check now that the player exists
+          }
+        }),
+      { rootMargin: "300px 0px" },
+    );
+    // 2. play while on screen; a walk-in waits until most of it is visible
+    seen = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const el = e.target as El;
+          if (!e.isIntersecting) el._show?.(false);
+          else if (!el.hasAttribute("data-once") || e.intersectionRatio >= 0.6) el._show?.(true);
+        }),
+      { threshold: [0, 0.6] },
+    );
+    roots.forEach((r) => {
+      near!.observe(r);
+      seen!.observe(r);
+    });
+  }
+  function stopClips() {
+    near?.disconnect();
+    seen?.disconnect();
+    players.forEach((p) => p.stop());
+    players = [];
+  }
+  document.addEventListener("astro:page-load", startClips);
+  document.addEventListener("astro:before-swap", stopClips);
+</script>

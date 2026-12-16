@@ -5,7 +5,9 @@
  * one after another, the panda steps up, the words follow.
  * On scroll: the rosette turns, the giant word drifts up slower than the
  * page and the panda lifts away, so the layers separate.
- * The lean toward the mouse comes from initParallax (data-depth).
+ * The drift toward the mouse comes from initParallax (data-depth); on top of
+ * that the panda tilts a little toward the pointer, as if he is watching it.
+ * Breathing and blinking live in components/ui/AlivePanda.astro.
  * Reduced motion: nothing moves; everything is already in place.
  */
 import { gsap } from "gsap";
@@ -35,5 +37,22 @@ export function initHeroPanda(mm: gsap.MatchMedia) {
       .to(rosette, { rotate: 70, scale: 1.12 }, 0)
       .to(giant, { yPercent: -45 }, 0)
       .to(mascot, { yPercent: -10, scale: 1.04 }, 0);
+
+    // he watches the pointer: a small tilt from the feet (mouse only)
+    if (mascot && window.matchMedia("(pointer: fine)").matches) {
+      const tilt = gsap.quickTo(mascot, "rotation", { duration: 0.9, ease: "power3.out" });
+      const onMove = (e: PointerEvent) => {
+        const box = (mascot as HTMLElement).getBoundingClientRect();
+        const dx = (e.clientX - (box.left + box.width / 2)) / window.innerWidth;
+        tilt(gsap.utils.clamp(-4, 4, dx * 8));
+      };
+      const onLeave = () => tilt(0);
+      hero.addEventListener("pointermove", onMove);
+      hero.addEventListener("pointerleave", onLeave);
+      return () => {
+        hero.removeEventListener("pointermove", onMove);
+        hero.removeEventListener("pointerleave", onLeave);
+      };
+    }
   });
 }
