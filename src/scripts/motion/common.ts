@@ -29,6 +29,9 @@ export function initPopText(mm: gsap.MatchMedia) {
       const words = el.querySelectorAll(".pop-word");
       if (!words.length) return;
       gsap.set(el, { perspective: 800 });
+      // shown now, in the same moment the words are set to their start pose
+      // (global.css keeps load headlines hidden until then: no flash)
+      el.classList.add("intro-ready");
       const onScroll = el.dataset.pop === "scroll";
       gsap.from(words, {
         rotateX: -88,

@@ -29,6 +29,9 @@ export function initHeroPanda(mm: gsap.MatchMedia) {
     const fades = hero.querySelectorAll("[data-hp-fade]");
     const shade = hero.querySelector("[data-hp-shade]");
 
+    // shown now, in the same moment the timeline sets each part to its start
+    // pose (global.css keeps them hidden until then: no flash on first load)
+    hero.classList.add("intro-ready");
     gsap.timeline({ defaults: { ease: "power3.out" } })
       .from(glow, { opacity: 0, duration: 1.1 }, 0)
       .from(rosette, { opacity: 0, scale: 0.86, rotate: -25, duration: 1.3 }, 0)

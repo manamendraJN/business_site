@@ -80,8 +80,13 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     width: 100%;
     height: 100%;
   }
+  /* Swap still -> video in one instant, with no fade: the still is the
+     video's first frame, and the swap happens when that frame is on screen,
+     so nothing changes to the eye. A fade showed both at once while he
+     moved (a double panda); hiding the still before the video had faded in
+     left a moment with neither (a blink). */
   .pc-canvas,
-  .panda-clip :global(.pc-video) { opacity: 0; transition: opacity 0.25s; }
+  .panda-clip :global(.pc-video) { opacity: 0; }
   .panda-clip.is-playing .pc-canvas,
   .panda-clip.is-playing :global(.pc-video) { opacity: 1; }
   .panda-clip.is-native .pc-canvas { display: none; }
@@ -130,17 +135,42 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     video.src = root.dataset.webm!;
     root.classList.add("is-native");
     root.appendChild(video);
-    // swap the still for the video once its first frame is on screen
-    const mark = () => root.classList.add("is-playing");
-    video.addEventListener(
-      "playing",
-      () => ("requestVideoFrameCallback" in video ? video.requestVideoFrameCallback(mark) : mark()),
-      { once: true },
-    );
+    // Swap the still for the video on the very same picture: the still is
+    // frame 0, so a looping clip first shows frame 0 paused, swaps, and only
+    // then plays. (A walk-in starts from another picture, so it swaps on its
+    // first frame once it plays. So does a phone that loads nothing before
+    // play(), e.g. with data saver on.)
+    let ready = false;
+    let want = false;
+    let waitTimer = 0;
+    const begin = () => {
+      if (ready) return;
+      ready = true;
+      clearTimeout(waitTimer);
+      root.classList.add("is-playing");
+      if (want) video.play().catch(() => {});
+    };
+    const swapOnFirstPlayingFrame = () =>
+      video.addEventListener(
+        "playing",
+        () => ("requestVideoFrameCallback" in video ? video.requestVideoFrameCallback(begin) : begin()),
+        { once: true },
+      );
+    if (once) swapOnFirstPlayingFrame();
+    else video.addEventListener("loadeddata", () => requestAnimationFrame(() => requestAnimationFrame(begin)), { once: true });
     (root as HTMLElement & { _show?: (on: boolean) => void })._show = (on: boolean) => {
       if (on) {
-        video.play().catch(() => {});
+        want = true;
+        if (ready || once) video.play().catch(() => {});
+        else if (!waitTimer)
+          waitTimer = window.setTimeout(() => {
+            waitTimer = 0;
+            if (ready || !want) return;
+            swapOnFirstPlayingFrame();
+            video.play().catch(() => {});
+          }, 1200);
       } else {
+        want = false;
         video.pause();
         // a walk-in starts again from the beginning next time it is seen
         if (once && video.currentTime > 0) video.currentTime = 0;
@@ -148,6 +178,7 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     };
     return {
       stop() {
+        clearTimeout(waitTimer);
         video.pause();
         video.removeAttribute("src");
         video.load();
@@ -241,6 +272,9 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     });
     video.addEventListener("ended", draw);
     video.addEventListener("seeked", draw);
+    // a looping clip draws frame 0 (the same picture as the still) as soon as
+    // it has loaded, so the swap is exact; a walk-in swaps once it plays
+    if (!once) video.addEventListener("loadeddata", draw, { once: true });
 
     const show = (on: boolean) => {
       if (on) {

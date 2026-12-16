@@ -153,6 +153,20 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
 /* ==========================================================================
+   LOAD INTROS: no flash of the finished picture
+   Parts that animate in on load wait hidden until their script starts the
+   animation (it adds .intro-ready in the same moment), so they never show,
+   vanish and come back. If the script never runs, they appear after 3 s.
+   html.motion is set in the page head; reduced motion never hides anything.
+   ========================================================================== */
+@keyframes intro-fallback { to { visibility: visible; } }
+html.motion [data-pop="load"]:not(.intro-ready) .pop-word,
+html.motion [data-scene="hero-panda"]:not(.intro-ready) :is(.hp-glow, [data-hp-rosette], [data-hp-letter], [data-hp-mascot], [data-hp-fade]) {
+  visibility: hidden;
+  animation: intro-fallback 0s 3s forwards;
+}
+
+/* ==========================================================================
    SHARED COMPONENT CLASSES
    ========================================================================== */
 @layer components {
