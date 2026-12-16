@@ -5,8 +5,7 @@
  * one after another, the panda steps up, the words follow.
  * On scroll (like the footer rising over the questions): the hero holds
  * still and the next section rises over it as a new sheet. While it is
- * covered, its layers separate (the words lift and fade, the giant word
- * drifts up, the panda lifts, the rosette turns) and it sinks into shade.
+ * covered it does not move, it only sinks into shade.
  * All the time: the Sinhala rosette turns slowly on its own (a CSS
  * animation in HeroPanda.astro), on top of the turn that scrolling adds.
  * The drift toward the mouse comes from initParallax (data-depth); on top of
@@ -26,10 +25,8 @@ export function initHeroPanda(mm: gsap.MatchMedia) {
     const letters = hero.querySelectorAll("[data-hp-letter]");
     const mascot = hero.querySelector("[data-hp-mascot]");
     const rosette = hero.querySelector("[data-hp-rosette]");
-    const giant = hero.querySelector("[data-hp-giant]");
     const glow = hero.querySelector(".hp-glow");
     const fades = hero.querySelectorAll("[data-hp-fade]");
-    const copy = hero.querySelector(".hp-copy");
     const shade = hero.querySelector("[data-hp-shade]");
 
     gsap.timeline({ defaults: { ease: "power3.out" } })
@@ -49,11 +46,8 @@ export function initHeroPanda(mm: gsap.MatchMedia) {
     };
     // one trigger holds the hero and drives the layers (a second trigger on
     // a held element would only start measuring after the hold)
+    // the hero stays still and only darkens (moving it costs smoothness)
     const layers = gsap.timeline({ defaults: { ease: "none" } })
-      .to(copy, { y: -90, opacity: 0 }, 0)
-      .to(giant, { yPercent: -45 }, 0)
-      .to(mascot, { yPercent: -10, scale: 1.04 }, 0)
-      .to(rosette, { rotate: 70, scale: 1.12 }, 0)
       .fromTo(shade, { opacity: 0 }, { opacity: 0.6 }, 0);
     ScrollTrigger.create({
       ...covering,
@@ -62,7 +56,7 @@ export function initHeroPanda(mm: gsap.MatchMedia) {
       anticipatePin: 1, // start the hold a moment early, so a fast scroll never shows a jump
       scrub: true,
       animation: layers,
-      onToggle: layersWhileActive([copy, giant, mascot, rosette, shade]),
+      onToggle: layersWhileActive([shade], "opacity"),
     });
 
     // he watches the pointer: a small tilt from the feet (mouse only)

@@ -58,7 +58,6 @@ function initHomeSheets(mm: gsap.MatchMedia) {
           invalidateOnRefresh: true,
         },
       })
-        .fromTo(sheet, { scale: 1 }, { scale: 0.92 }, 0)
         .fromTo(shade, { opacity: 0 }, { opacity: 0.5 }, 0);
     });
   });
@@ -92,9 +91,8 @@ function initCardSheets(mm: gsap.MatchMedia) {
       const shades = section.querySelectorAll(".card-shade");
       gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { ...covering, scrub: true, onToggle: layersWhileActive([body, ...shades]) },
+        scrollTrigger: { ...covering, scrub: true, onToggle: layersWhileActive([body, ...shades], "opacity") },
       })
-        .fromTo(body, { y: 0 }, { y: 60, duration: 1 }, 0)
         .fromTo(shades, { opacity: 0 }, { opacity: 0.6, duration: 0.8 }, 0)
         .fromTo(body, { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.8);
     });

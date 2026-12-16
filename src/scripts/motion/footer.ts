@@ -2,9 +2,9 @@
  * FOOTER HANDOVER — at the end of every page, the last section (and any above
  * it that are still on screen) holds still and the footer rises over it
  * (scroll-driven); what it covers darkens beneath it.
- * Home marks its own pin ([data-footer-pin], with a [data-footer-sheet] that
- * sinks a little); on other pages the last section in <main> is used.
- * (No scaling: shrinking would show the sheet's straight side edges.)
+ * Home marks its own pin ([data-footer-pin]); on other pages the last
+ * section in <main> is used. The covered part never moves, it only darkens
+ * (moving it costs smoothness).
  */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -16,7 +16,6 @@ export function initFooterHandover(mm: gsap.MatchMedia) {
     document.querySelector<HTMLElement>("[data-footer-pin]") ??
     document.querySelector<HTMLElement>("#main")?.lastElementChild as HTMLElement | null;
   if (!pin || !footer) return;
-  const sheet = pin.querySelector<HTMLElement>("[data-footer-sheet]") ?? (pin.matches("[data-footer-sheet]") ? pin : null);
 
   mm.add(MOTION, () => {
     // Everything on screen must hold still while the footer rises: when the
@@ -56,12 +55,11 @@ export function initFooterHandover(mm: gsap.MatchMedia) {
     };
     // anticipatePin: start the hold a moment early, so a fast scroll never shows a jump
     held.forEach((el) => ScrollTrigger.create({ ...covering, pin: el, pinSpacing: false, anticipatePin: 1 }));
-    const tl = gsap.timeline({
+    gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { ...covering, scrub: true, onToggle: layersWhileActive([...shades, sheet]) },
+      scrollTrigger: { ...covering, scrub: true, onToggle: layersWhileActive([...shades], "opacity") },
     })
       .fromTo(shades, { opacity: 0 }, { opacity: 0.55 }, 0);
-    if (sheet) tl.fromTo(sheet, { y: 0 }, { y: 60 }, 0);
 
     // opening or closing an answer changes the section's height: measure again
     const details = Array.from(pin.querySelectorAll("details"));
