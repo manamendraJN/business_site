@@ -18,6 +18,7 @@ import StoryPath from "../art/StoryPath.astro";
 import TemplateSite from "../art/TemplateSite.astro";
 import PopText from "../ui/PopText.astro";
 import CtaButton from "../ui/CtaButton.astro";
+import AnimatedBackground from "../AnimatedBackground.astro";
 import { home, cta } from "@/content/site";
 import { tearPoints, tearRim } from "@/lib/paper";
 
@@ -38,6 +39,12 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
 ---
 <section data-scene="hero-tear" class="hero-wrap">
  <div class="hero-tear" data-hero-stage>
+  <!-- the moving background, behind everything in the hero. It reaches
+       90px above the hero, like the paper band below.
+       Clear shallow water, calm behind the text (calm=".tear-copy").
+       minLuminance 0.64: the hero has no small clay labels, and its grey
+       subtitle and large clay heading still pass WCAG AA at this level. -->
+  <AnimatedBackground strength={2.6} minLuminance={0.64} calm=".tear-copy" style="inset: -90px 0 0 0" />
   <div class="tear-copy">
     <PopText as="h1" pop="none" text={h.headline} class="tear-title" emClass="text-clay-deep" />
     <p class="tear-sub text-lead">{h.sub}</p>
@@ -119,6 +126,9 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
     gap: 1.5rem;
     align-content: start;
     min-height: 100svh;
+    /* keeps the marbled background (z-index -1) inside the hero, behind
+       its content */
+    isolation: isolate;
     /* room at the bottom for the torn top edge of the next section */
     padding: calc(var(--spacing-header) + 1rem) var(--spacing-gutter) calc(2.5rem + 39px);
     background: var(--color-paper);
@@ -145,6 +155,7 @@ const mid = (pts[Math.round(pts.length / 2)][0] - 50).toFixed(2);
     position: absolute;
     inset: -90px 0 auto 0;
     height: 90px;
+    z-index: -2; /* under the marbled background, which covers this band too */
     background: var(--color-paper);
   }
   .hero-shade { display: none; }

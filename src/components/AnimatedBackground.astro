@@ -1,0 +1,465 @@
+---
+/**
+ * AnimatedBackground — clear shallow water over sand, drawn by the GPU.
+ *
+ * One small WebGL shader (no libraries) paints the Home hero's backdrop:
+ * a net of sunlight moving on the sand, long swells, now and then a drop
+ * whose rings spread and fade, and sun glints that follow the mouse. Its
+ * layers move at different rates when the page scrolls, so it has depth.
+ *
+ * Text stays readable two ways:
+ *   - calm=".tear-copy" (a selector inside the same section) makes the
+ *     water still and smooth behind that element, fading back to full
+ *     motion across CONFIG.calmEdge px around it;
+ *   - a contrast guard in the shader never lets any pixel get darker than
+ *     minLuminance, which keeps the text on top above WCAG AA.
+ *
+ * Use: the first child of a section that has `isolation: isolate`. It fills
+ * that section, behind its content, never takes clicks, and rests while the
+ * section is off screen. (Used by components/home/HeroTear.astro.)
+ *
+ * Reduced motion, no WebGL, or before the first frame: a still picture.
+ *
+ * TWEAK HERE: CONFIG and WATER at the top of the <script> below.
+ */
+interface Props {
+  /** how strong the water is (default CONFIG.intensity) */
+  strength?: number;
+  /** the contrast guard (default CONFIG.minLuminance). Only lower it where
+      you have checked the text on top still passes AA. */
+  minLuminance?: number;
+  /** a CSS selector for the text on top (inside the same section): the
+      water turns calm behind it, with a wide soft edge */
+  calm?: string;
+  class?: string;
+  style?: string;
+}
+const { strength, minLuminance, calm, class: className, style } = Astro.props;
+---
+<div class:list={["depth-bg", className]} style={style} data-depth-bg data-strength={strength} data-min-luminance={minLuminance} data-calm={calm} aria-hidden="true">
+  <canvas class="depth-bg__gl" data-depth-gl></canvas>
+</div>
+
+<style is:global>
+  .depth-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    /* The still picture: shown before the first frame, with reduced motion
+       until the shader's still frame is ready, and without WebGL. */
+    background:
+      radial-gradient(70% 55% at 20% 10%, color-mix(in srgb, #fffcf2 70%, transparent), transparent 70%),
+      radial-gradient(60% 50% at 80% 90%, color-mix(in srgb, #9fd3d0 45%, transparent), transparent 70%),
+      color-mix(in srgb, var(--color-paper) 70%, #cdeeee);
+  }
+
+  .depth-bg__gl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    /* Entering: ease-out, so the water arrives quickly and settles. */
+    transition: opacity 1.4s cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  .depth-bg.is-ready .depth-bg__gl { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .depth-bg__gl { transition: none; }
+  }
+</style>
+
+<script>
+  /* ======================================================================
+     TWEAK HERE
+     ====================================================================== */
+  const CONFIG = {
+    /** how strong the water is: 0 = plain paper, 1 = as drawn, above 1 =
+        stronger colour and contrast (the contrast guard still protects text) */
+    intensity: 1.6,
+    /** speed: 0.5 = half as fast, 2 = twice as fast */
+    speed: 1.6,
+    /** contrast guard: the darkest any pixel may be (relative luminance).
+        0.74 keeps ink-soft and clay-deep text above 4.5:1 even with the
+        site's paper grain on top. Lower = richer colour, but below ~0.72 the
+        small clay-deep labels drop under AA. */
+    minLuminance: 0.74,
+    /** frames per second (the water looks the same at 30; saves battery) */
+    fps: 30,
+    /** sharpness multiplier (lower = faster). On a slow computer it is
+        lowered automatically until frames keep up. */
+    quality: { desktop: 1, mobile: 0.75 },
+    /** how strongly the water follows scroll (1 = as designed) */
+    scrollDepth: 1,
+    /** how far the water leans toward the mouse (1 = as designed, 0 = off) */
+    mouseDepth: 1,
+    /** how quickly the lean catches up with the mouse (higher = snappier) */
+    mouseEase: 2.2,
+    /** with `calm`: how wide the soft edge around the text is, in CSS px */
+    calmEdge: 140,
+    maxDpr: 2,
+  };
+
+  const WATER = {
+    /** colours (brand token names from global.css, or hex):
+        0 paper (what the water fades back to), 1 sand, 2 what the water lets
+        through, 3 deep water, 4 sunlight on the sand, 5 surface shine */
+    colors: ["paper", "paper-deep", "#cdeeee", "#8ccacb", "#fffcf2", "#ffffff"],
+    /** pixels drawn per screen pixel (the thin light net needs pixels) */
+    scale: 0.8,
+    /** real water is subtle: the strength is scaled down by this */
+    gain: 0.6,
+  };
+
+  // Clear shallow sea over sand, seen from above. The surface moves with
+  // swells, a breeze and drops; it bends the sand below (refraction) and
+  // focuses the sunlight into a moving net of light on it (caustics); the
+  // water deepens to aqua; the slopes glint toward the sun, which follows
+  // the mouse.
+  const WATER_GLSL = /* glsl */ `
+    vec2 hash2(vec2 p) {
+      return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453);
+    }
+    // Sunlight focused by the moving surface into a bright, thin net on the
+    // sand: the way light looks at the bottom of a shallow sea. p should sit
+    // far from zero (around -250); the pattern is built from it directly.
+    float caustic(vec2 p, float t) {
+      vec2 i = p;
+      float c = 1.0;
+      for (int n = 0; n < 4; n++) {
+        float tn = t * (1.0 - 3.5 / float(n + 1));
+        i = p + vec2(cos(tn - i.x) + sin(tn + i.y), sin(tn - i.y) + cos(tn + i.x));
+        c += 1.0 / length(vec2(p.x / (sin(i.x + tn) / 0.005), p.y / (cos(i.y + tn) / 0.005)));
+      }
+      c = 1.17 - pow(c / 4.0, 1.4);
+      return clamp(pow(abs(c), 8.0), 0.0, 1.0);
+    }
+    // The water surface: long swells, a light breeze, and now and then a
+    // drop whose rings spread out and fade.
+    float surfaceHeight(vec2 q, float t) {
+      float h = 0.0;
+      h += 0.30 * sin(dot(q, vec2(5.0, 2.0)) + t * 0.9);
+      h += 0.20 * sin(dot(q, vec2(-3.0, 6.5)) - t * 1.1);
+      h += 0.10 * sin(dot(q, vec2(11.0, -7.0)) + t * 1.7);
+      h += 0.22 * noise(q * 3.0 + vec2(t * 0.12, -t * 0.08));
+      h += 0.10 * noise(q * 8.0 - vec2(t * 0.30, t * 0.22));
+      for (int k = 0; k < 3; k++) {
+        float fk = float(k);
+        float tt = t * 0.5 + fk * 2.0;
+        float cyc = floor(tt / 6.0);
+        float age = tt - cyc * 6.0;
+        vec2 at = (hash2(vec2(cyc, fk * 7.3)) - 0.5) * vec2(2.6, 1.1);
+        float d = length(q - at) - age * 0.11;
+        float packet = exp(-d * d * 140.0 / (1.0 + age));
+        h += 0.07 * sin(d * 75.0) * packet * exp(-age * 0.5) * smoothstep(0.0, 0.25, age);
+      }
+      return h;
+    }
+    vec3 scene(vec2 p, float t) {
+      // Calm water behind the text: no rings, no light net, no glints there.
+      float still = g_calm;
+      vec2 q = layer(p, 0.22, 0.05);
+      float e = 1.5 / u_res.y;
+      float h = surfaceHeight(q, t);
+      vec2 slope = vec2(surfaceHeight(q + vec2(e, 0.0), t) - h, surfaceHeight(q + vec2(0.0, e), t) - h) / e;
+      slope *= 1.0 - 0.75 * still;
+      vec3 n = normalize(vec3(-slope * 0.03, 1.0));
+
+      // The sand bottom, seen through the water: bent by the surface, and
+      // further away than it (it moves less when you scroll).
+      vec2 bottom = layer(p, 0.10, 0.02) + n.xy * 0.06;
+      float sand = 0.6 * noise(bottom * vec2(18.0, 7.0) + 3.0) + 0.4 * noise(bottom * 4.0);
+      vec3 col = mix(u_c[0], u_c[1], sand * 0.6);
+
+      // Clear water takes the red out of the light first: the deeper, the
+      // more aqua. Deeper toward the bottom of the hero and in slow patches.
+      float depth = clamp(0.40 + 0.35 * smoothstep(-0.5, 0.9, p.y) + 0.45 * (noise(bottom * 1.3 + t * 0.01) - 0.5), 0.0, 1.0);
+      col *= mix(vec3(1.0), u_c[2], 0.35 + 0.50 * depth);
+      col = mix(col, u_c[3], depth * depth * 0.25);
+
+      // The light net on the sand, softer where the water is deep.
+      float c = caustic(bottom * 13.0 + n.xy * 2.2 - 250.0, t * 0.30 + 23.0);
+      col += u_c[4] * c * (0.42 - 0.20 * depth) * (1.0 - 0.8 * still);
+
+      // The surface: slopes facing the sun are lighter, the others a touch
+      // darker, and the steepest catch a glint.
+      vec3 L = normalize(vec3(-0.45 + 0.3 * u_mouse.x, -0.6 + 0.3 * u_mouse.y, 0.7));
+      float facing = dot(n.xy, -L.xy) * 18.0;
+      col = mix(col, u_c[5], clamp(facing, 0.0, 1.0) * 0.20);
+      col = mix(col, u_c[3], clamp(-facing, 0.0, 1.0) * 0.10);
+      vec3 hv = normalize(L + vec3(0.0, 0.0, 1.0));
+      float glint = pow(max(dot(n, hv), 0.0), 700.0) * (1.0 - still);
+      col = mix(col, u_c[5], clamp(glint, 0.0, 1.0) * 0.80);
+      return col;
+    }`;
+  /* ====================================================================== */
+
+  /** Fallback colours, in case a token is not on the page. */
+  const TOKEN_FALLBACK: Record<string, string> = { paper: "#f5eee2", "paper-deep": "#eadfcc" };
+
+  const VERT = `attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+
+  const FRAG_HEAD = /* glsl */ `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    uniform vec2 u_res;        // canvas size, px
+    uniform float u_time;      // seconds of motion so far
+    uniform vec2 u_mouse;      // -1..1, eased
+    uniform float u_scroll;    // screens scrolled
+    uniform float u_intensity;
+    uniform float u_minL;
+    uniform vec3 u_c[6];
+    uniform vec4 u_calm;       // calm box in canvas px (x0, y0, x1, y1)
+    uniform vec2 u_calmSoft;   // its soft edge in px, how calm (0..1)
+    float g_calm;              // 0 = full motion .. 1 = calm (behind text)
+
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                 mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+    }
+    // A layer at a given depth: it travels 'depth' screens per screen
+    // scrolled, and leans 'lean' toward the mouse. Far = small numbers.
+    vec2 layer(vec2 p, float depth, float lean) {
+      return p + vec2(0.0, u_scroll * depth) - u_mouse * lean;
+    }
+    vec3 toLinear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+    vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+    float lumaLin(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+  `;
+
+  const FRAG_MAIN = /* glsl */ `
+    void main() {
+      // Scene space: the screen's height is 1, y runs down like the page.
+      vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+      p.y = -p.y;
+      // Calm zone: 1 inside the box, fading to 0 across the soft edge.
+      vec2 out2 = max(max(u_calm.xy - gl_FragCoord.xy, gl_FragCoord.xy - u_calm.zw), 0.0);
+      g_calm = u_calmSoft.y * (1.0 - smoothstep(0.0, u_calmSoft.x, length(out2)));
+      // Strength: push the water further from (or back toward) the paper;
+      // a little less behind text.
+      float k = u_intensity * (1.0 - 0.35 * g_calm);
+      vec3 col = clamp(u_c[0] + (scene(p, u_time) - u_c[0]) * k, 0.0, 1.0);
+      // Contrast guard: lift anything too dark back toward the paper. Mixed
+      // in linear light, where luminance is linear, so the limit is met
+      // exactly however dark the colour starts.
+      vec3 c = toLinear(col);
+      vec3 b = toLinear(u_c[0]);
+      float L = lumaLin(c), Lb = lumaLin(b);
+      c = mix(c, b, clamp((u_minL - L) / max(Lb - L, 0.0001), 0.0, 1.0));
+      gl_FragColor = vec4(toSRGB(c), 1.0);
+    }
+  `;
+
+  function tokenColor(name: string): [number, number, number] {
+    const raw = name.startsWith("#")
+      ? name
+      : getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim() || TOKEN_FALLBACK[name] || "#f5eee2";
+    const probe = document.createElement("span");
+    probe.style.color = raw;
+    probe.style.display = "none";
+    document.body.appendChild(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    const nums = (c.match(/[\d.]+/g) || []).map(Number);
+    if (c.startsWith("color(")) return [nums[0], nums[1], nums[2]];
+    return [nums[0] / 255, nums[1] / 255, nums[2] / 255];
+  }
+
+  function mount(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLCanvasElement>("[data-depth-gl]")!;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    const strength = (parseFloat(root.dataset.strength ?? "") || CONFIG.intensity) * WATER.gain;
+    const minL = parseFloat(root.dataset.minLuminance ?? "") || CONFIG.minLuminance;
+
+    const gl = canvas.getContext("webgl", {
+      alpha: false, antialias: false, depth: false, stencil: false,
+      premultipliedAlpha: false, powerPreference: "low-power",
+    });
+    if (!gl) return () => {}; // the CSS still picture stays
+
+    const UNIFORMS = ["u_res", "u_time", "u_mouse", "u_scroll", "u_intensity", "u_minL", "u_c", "u_calm", "u_calmSoft"] as const;
+    let u = {} as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
+    let ready = false;
+
+    function compile(type: number, src: string) {
+      const s = gl!.createShader(type)!;
+      gl!.shaderSource(s, src);
+      gl!.compileShader(s);
+      if (!gl!.getShaderParameter(s, gl!.COMPILE_STATUS)) {
+        console.warn("AnimatedBackground shader:", gl!.getShaderInfoLog(s));
+      }
+      return s;
+    }
+    function setup() {
+      const prog = gl!.createProgram()!;
+      gl!.attachShader(prog, compile(gl!.VERTEX_SHADER, VERT));
+      gl!.attachShader(prog, compile(gl!.FRAGMENT_SHADER, FRAG_HEAD + WATER_GLSL + FRAG_MAIN));
+      gl!.bindAttribLocation(prog, 0, "a_pos");
+      gl!.linkProgram(prog);
+      gl!.useProgram(prog);
+      u = {} as typeof u;
+      for (const k of UNIFORMS) u[k] = gl!.getUniformLocation(prog, k);
+      gl!.uniform3fv(u.u_c, new Float32Array(WATER.colors.flatMap(tokenColor)));
+      gl!.bindBuffer(gl!.ARRAY_BUFFER, gl!.createBuffer());
+      // One triangle that covers the whole canvas.
+      gl!.bufferData(gl!.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl!.STATIC_DRAW);
+      gl!.enableVertexAttribArray(0);
+      gl!.vertexAttribPointer(0, 2, gl!.FLOAT, false, 0, 0);
+      ready = true;
+      measure();
+    }
+
+    // ---- size ----
+    function measure() {
+      const q = (mobile.matches ? CONFIG.quality.mobile : CONFIG.quality.desktop) * adapt;
+      // The water does not need every screen pixel: draw at its own scale
+      // and let the browser smooth it up. Never more than DPR 2.
+      const scale = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr, WATER.scale * q);
+      canvas.width = Math.max(1, Math.round(root.clientWidth * scale));
+      canvas.height = Math.max(1, Math.round(root.clientHeight * scale));
+      gl!.viewport(0, 0, canvas.width, canvas.height);
+      measureCalm();
+      if (!raf) draw(); // keep the still frame right
+    }
+
+    // ---- calm zone (behind the text) ----
+    const calmEl = root.dataset.calm ? root.parentElement?.querySelector<HTMLElement>(root.dataset.calm) ?? null : null;
+    let calmBox = [0, 0, 0, 0], calmSoft = [1, 0];
+    function measureCalm() {
+      if (!calmEl) return;
+      const r = calmEl.getBoundingClientRect(), R = root.getBoundingClientRect();
+      if (!r.width || !R.width) { calmSoft = [1, 0]; return; }
+      const sx = canvas.width / R.width, sy = canvas.height / R.height;
+      // WebGL counts y from the bottom.
+      calmBox = [(r.left - R.left) * sx, (R.bottom - r.bottom) * sy, (r.right - R.left) * sx, (R.bottom - r.top) * sy];
+      calmSoft = [CONFIG.calmEdge * sx, 1];
+    }
+
+    // ---- drawing ----
+    let raf = 0, last = 0, lastDraw = 0, time = 0;
+    // Adaptive quality: if frames come late for a while, draw fewer pixels.
+    let adapt = 1, slowFrames = 0, countedFrames = 0;
+    let mx = 0, my = 0, tx = 0, ty = 0;
+    let hiddenTab = document.hidden, offScreen = false, lost = false;
+    const STILL_TIME = 24; // the moment shown as the still picture
+
+    function draw() {
+      if (!ready || lost) return;
+      const still = reduced.matches;
+      gl!.uniform2f(u.u_res, canvas.width, canvas.height);
+      gl!.uniform1f(u.u_time, still ? STILL_TIME : STILL_TIME + time);
+      gl!.uniform2f(u.u_mouse, still ? 0 : mx * CONFIG.mouseDepth, still ? 0 : my * CONFIG.mouseDepth);
+      gl!.uniform1f(u.u_scroll, still ? 0 : (window.scrollY / window.innerHeight) * CONFIG.scrollDepth);
+      gl!.uniform1f(u.u_intensity, strength);
+      gl!.uniform1f(u.u_minL, minL);
+      gl!.uniform4fv(u.u_calm, calmBox);
+      gl!.uniform2fv(u.u_calmSoft, calmSoft);
+      gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+      root.classList.add("is-ready");
+    }
+
+    function frame(now: number) {
+      raf = requestAnimationFrame(frame);
+      if (lastDraw && now - lastDraw < 1000 / CONFIG.fps - 2) return;
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; // no jump after a pause
+      if (dt > 0) {
+        countedFrames++;
+        if (dt * 1000 > (1000 / CONFIG.fps) * 1.5) slowFrames++;
+        if (countedFrames >= 90) {
+          if (slowFrames > 20 && adapt > 0.5) { adapt *= 0.8; measure(); }
+          countedFrames = slowFrames = 0;
+        }
+      }
+      last = lastDraw = now;
+      time = (time + dt * CONFIG.speed) % 3600;
+      const k = 1 - Math.exp(-dt * CONFIG.mouseEase);
+      mx += (tx - mx) * k;
+      my += (ty - my) * k;
+      draw();
+    }
+
+    function sync() {
+      const go = !reduced.matches && !hiddenTab && !offScreen && !lost;
+      if (go && !raf) { last = lastDraw = 0; countedFrames = slowFrames = 0; raf = requestAnimationFrame(frame); }
+      if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (reduced.matches) draw();
+    }
+
+    // ---- listeners ----
+    let resizeTimer = 0;
+    const onResize = () => { clearTimeout(resizeTimer); resizeTimer = window.setTimeout(measure, 150); };
+    const onVisibility = () => { hiddenTab = document.hidden; sync(); };
+    const onPointer = (e: PointerEvent) => {
+      if (!finePointer.matches || e.pointerType !== "mouse") return;
+      tx = (e.clientX / window.innerWidth) * 2 - 1;
+      ty = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    const onLeave = () => { tx = ty = 0; };
+    const onScroll = () => { if (reduced.matches) return; if (!raf) draw(); };
+    const onLost = (e: Event) => { e.preventDefault(); lost = true; ready = false; sync(); };
+    const onRestored = () => { lost = false; setup(); sync(); };
+
+    const io = new IntersectionObserver(([entry]) => { offScreen = !entry.isIntersecting; sync(); });
+    io.observe(root);
+    // The text can reflow (fonts, resize) or slide in: keep the calm box on it.
+    const ro = calmEl ? new ResizeObserver(() => { measureCalm(); if (!raf) draw(); }) : null;
+    if (calmEl) ro?.observe(calmEl);
+    const calmLater = window.setTimeout(measureCalm, 1600);
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    reduced.addEventListener("change", sync);
+    mobile.addEventListener("change", measure);
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
+
+    setup();
+    sync();
+
+    return function destroy() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      clearTimeout(resizeTimer);
+      clearTimeout(calmLater);
+      io.disconnect();
+      ro?.disconnect();
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pointermove", onPointer);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+      reduced.removeEventListener("change", sync);
+      mobile.removeEventListener("change", measure);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
+      // Give the GPU context back now rather than whenever the browser gets to it.
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    };
+  }
+
+  // Astro's ClientRouter: start on every page that has the background, and
+  // tear everything down before the next page is swapped in.
+  let destroy: (() => void) | null = null;
+  document.addEventListener("astro:page-load", () => {
+    destroy?.();
+    destroy = null;
+    const root = document.querySelector<HTMLElement>("[data-depth-bg]");
+    if (root) destroy = mount(root);
+  });
+  document.addEventListener("astro:before-swap", () => {
+    destroy?.();
+    destroy = null;
+  });
+</script>
