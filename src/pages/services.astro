@@ -1,12 +1,10 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PopText from "@/components/ui/PopText.astro";
-import CtaButton from "@/components/ui/CtaButton.astro";
 import TornEdge from "@/components/ui/TornEdge.astro";
 import ServiceEmblem from "@/components/art/ServiceEmblem.astro";
 import SceneMethod from "@/components/home/SceneMethod.astro";
-import FaqList from "@/components/FaqList.astro";
-import { meta, servicesPage as sp, services, cta, home } from "@/content/site";
+import { meta, servicesPage as sp, services, home } from "@/content/site";
 
 const tones = [
   { bg: "bg-paper", token: "marigold", text: "text-ink", accent: "text-marigold" },
@@ -17,7 +15,7 @@ const tones = [
 ---
 <BaseLayout title={meta.services.title} description={meta.services.description}>
   <!-- Hero + a "contents page" of the services -->
-  <section class="px-gutter pt-[calc(var(--spacing-header)+4rem)] pb-section">
+  <section class="px-gutter pt-[calc(var(--spacing-header)+4rem)] pb-[clamp(2rem,4vw,3.5rem)]">
     <div class="grid gap-10 md:grid-cols-12">
       <div class="md:col-span-7">
         <p class="eyebrow text-clay-deep">{sp.eyebrow}</p>
@@ -27,7 +25,7 @@ const tones = [
     </div>
 
     <!-- the services in one card, like the project list on Home -->
-    <ol class="contents-list card-raised mt-20 px-[clamp(1rem,2.5vw,2rem)] py-2">
+    <ol class="contents-list card-raised mt-16 md:mt-20 px-[clamp(1rem,2.5vw,2rem)] py-2">
       {services.map((s, i) => (
         <li>
           <a href={`#${s.slug}`} class="contents-row grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 py-5 md:grid-cols-[5rem_1fr_1.2fr_auto] md:py-6">
@@ -55,30 +53,35 @@ const tones = [
         {/* dark copies that fade in when the next sheet covers this one */}
         <TornEdge color="ink" side="top" seed={100 + i} class="service-shade absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
         <div class="service-shade service-shade-body" aria-hidden="true"></div>
-        <div class="grid gap-12 px-gutter py-section md:grid-cols-12" data-service-body>
-          <div class:list={["md:col-span-5", i % 2 && "md:order-2"]}>
-            <div class="relative">
-              <span class="serif-em pointer-events-none absolute -top-10 left-0 text-[clamp(5rem,11vw,8rem)] leading-none opacity-15" aria-hidden="true">0{i + 1}</span>
-              <ServiceEmblem emblem={s.emblem} class="relative h-48 w-48 md:h-64 md:w-64" />
+        <div class="px-gutter py-[clamp(1.5rem,3vw,2.5rem)]" data-service-body>
+          <article class="card-raised grid gap-10 p-[clamp(1.25rem,3.5vw,3rem)] lg:grid-cols-12 lg:gap-0">
+            <div class="lg:col-span-6 lg:pr-12">
+              <div class="flex items-center gap-5">
+                <ServiceEmblem emblem={s.emblem} class="h-20 w-20 shrink-0 md:h-24 md:w-24" />
+                <span class={`serif-em text-[clamp(2.5rem,5vw,3.5rem)] leading-none ${t.accent}`} aria-hidden="true">0{i + 1}</span>
+              </div>
+              <p class={`mt-8 font-semibold ${t.accent}`}>{s.short}</p>
+              <h2 id={`${s.slug}-title`} class="mt-2 text-heading">{s.name}</h2>
+              <p class="mt-5 max-w-[46ch] text-lead text-ink-soft">{s.plain}</p>
+              <p class="mt-5"><strong class={t.accent}>{home.offer.forLabel}:</strong> <span class="text-ink-soft">{s.goodFor}</span></p>
+              <p class="serif-em mt-8 max-w-[30ch] text-title">{s.outcome}</p>
             </div>
-            <p class="serif-em mt-8 max-w-[22ch] text-title">{s.outcome}</p>
-          </div>
-          <div class:list={["md:col-span-7", i % 2 && "md:order-1"]}>
-            <p class={`text-lead font-semibold ${t.accent}`}>{s.short}</p>
-            <h2 id={`${s.slug}-title`} class="mt-3 text-heading">{s.name}</h2>
-            <p class="mt-6 max-w-[44ch] text-lead">{s.plain}</p>
-            <p class="mt-6"><strong class={t.accent}>{home.offer.forLabel}:</strong> {s.goodFor}</p>
-            <p class={`eyebrow mt-10 ${t.accent}`}>{home.offer.getsLabel}</p>
-            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
-              {s.gets.map((g) => (
-                <li class="card-raised flex gap-3 p-5">
-                  <svg viewBox="0 0 20 20" class={`mt-1 h-4 w-4 shrink-0 ${t.accent}`} aria-hidden="true"><path d="M3 10.5l4.2 4L17 5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                  <span>{g}</span>
-                </li>
-              ))}
-            </ul>
-            <a href={`/contact/?service=${s.slug}`} class="link-ink mt-10 inline-block text-lg font-bold">{sp.askLabel} {s.name}</a>
-          </div>
+            <div class="service-gets lg:col-span-6 lg:pl-12">
+              <p class={`eyebrow ${t.accent}`}>{home.offer.getsLabel}</p>
+              <ul class="mt-3">
+                {s.gets.map((g) => (
+                  <li class="flex gap-4 py-4">
+                    <svg viewBox="0 0 20 20" class={`mt-1 h-4 w-4 shrink-0 ${t.accent}`} aria-hidden="true"><path d="M3 10.5l4.2 4L17 5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    <span>{g}</span>
+                  </li>
+                ))}
+              </ul>
+              <a href={`/contact/?service=${s.slug}`} class="ask-btn mt-8">
+                {sp.askLabel} {s.name}
+                <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </a>
+            </div>
+          </article>
         </div>
       </section>
     );
@@ -87,29 +90,6 @@ const tones = [
   <!-- How we work: the full step-by-step process -->
   <SceneMethod />
 
-  <!-- What we need + FAQ -->
-  <section class="relative bg-paper px-gutter py-section">
-    <TornEdge color="paper" side="top" seed={120} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
-    <div class="grid gap-14 md:grid-cols-12">
-      <aside class="md:col-span-4">
-        <div class="need-note card-raised p-7 md:sticky md:top-28">
-          <h2 class="text-title">{sp.needHeadline}</h2>
-          <ul class="mt-5 space-y-3">
-            {sp.needs.map((n) => (
-              <li class="flex gap-3"><span class="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-ember"></span><span>{n}</span></li>
-            ))}
-          </ul>
-        </div>
-      </aside>
-      <div class="md:col-span-8">
-        <PopText as="h2" text={sp.faqHeadline} class="text-heading" />
-        <FaqList class="mt-10" />
-        <div class="mt-16">
-          <CtaButton href={cta.href} label={cta.label} />
-        </div>
-      </div>
-    </div>
-  </section>
 </BaseLayout>
 
 <style>
@@ -121,6 +101,27 @@ const tones = [
     inset: calc(clamp(18px, 3vw, 40px) - clamp(17px, 2.9vw, 39px)) 0 0 0;
     background: var(--color-paper); /* fades into the page, no dark strip */
   }
+  /* ---- one card per service ---- */
+  .service-gets li + li { border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent); }
+  @media (min-width: 1024px) {
+    .service-gets { border-left: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent); }
+  }
+  .ask-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.4rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-weight: 700;
+    transition: background-color 0.3s var(--ease-paper);
+  }
+  .ask-btn:hover { background: color-mix(in srgb, var(--color-ink) 85%, var(--color-marigold)); }
+  .ask-btn svg { transition: transform 0.3s var(--ease-paper); }
+  .ask-btn:hover svg { transform: translateX(3px); }
+
   /* the services list: rows in one card; hover fills the round arrow only */
   .contents-list li + li { border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent); }
   .contents-arrow {
