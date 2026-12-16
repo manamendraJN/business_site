@@ -8,6 +8,20 @@ import { gsap } from "gsap";
 export const MOTION = "(prefers-reduced-motion: no-preference)";
 export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
+/**
+ * For scroll-scrubbed fades and moves: while the effect is running, the
+ * parts get their own GPU layer (will-change), so each frame is only moved
+ * or faded by the graphics chip instead of repainted. Outside the effect the
+ * layers are dropped again (they would hold memory, a lot on phones).
+ * Use as a ScrollTrigger `onToggle`.
+ */
+export function layersWhileActive(els: (Element | null | undefined)[], props = "transform, opacity") {
+  const list = els.filter(Boolean) as HTMLElement[];
+  return (self: { isActive: boolean }) => {
+    for (const el of list) el.style.willChange = self.isActive ? props : "";
+  };
+}
+
 /** Pop-up words: headlines fold up off the page like a pop-up book. */
 export function initPopText(mm: gsap.MatchMedia) {
   mm.add(MOTION, () => {
@@ -25,6 +39,12 @@ export function initPopText(mm: gsap.MatchMedia) {
         stagger: 0.06,
         delay: onScroll ? 0 : 0.35,
         scrollTrigger: onScroll ? { trigger: el, start: "top 88%", once: true } : undefined,
+        // once popped up, drop the 3D settings: each would keep its own GPU
+        // layer alive for nothing and slow every later scroll frame
+        onComplete: () => {
+          gsap.set(words, { clearProps: "transform,opacity" });
+          gsap.set(el, { clearProps: "perspective" });
+        },
       });
     });
   });

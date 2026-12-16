@@ -8,7 +8,7 @@
  */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MOTION } from "./common";
+import { MOTION, layersWhileActive } from "./common";
 
 export function initFooterHandover(mm: gsap.MatchMedia) {
   const footer = document.querySelector<HTMLElement>("[data-site-footer]");
@@ -54,8 +54,12 @@ export function initFooterHandover(mm: gsap.MatchMedia) {
       start: "bottom bottom",
       end: () => `+=${footer.offsetHeight}`,
     };
-    held.forEach((el) => ScrollTrigger.create({ ...covering, pin: el, pinSpacing: false }));
-    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...covering, scrub: true } })
+    // anticipatePin: start the hold a moment early, so a fast scroll never shows a jump
+    held.forEach((el) => ScrollTrigger.create({ ...covering, pin: el, pinSpacing: false, anticipatePin: 1 }));
+    const tl = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: { ...covering, scrub: true, onToggle: layersWhileActive([...shades, sheet]) },
+    })
       .fromTo(shades, { opacity: 0 }, { opacity: 0.55 }, 0);
     if (sheet) tl.fromTo(sheet, { y: 0 }, { y: 60 }, 0);
 

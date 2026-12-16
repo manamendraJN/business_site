@@ -16,7 +16,7 @@
  */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MOTION } from "./common";
+import { MOTION, layersWhileActive } from "./common";
 
 export function initHeroPanda(mm: gsap.MatchMedia) {
   const hero = document.querySelector<HTMLElement>('[data-scene="hero-panda"]');
@@ -55,20 +55,35 @@ export function initHeroPanda(mm: gsap.MatchMedia) {
       .to(mascot, { yPercent: -10, scale: 1.04 }, 0)
       .to(rosette, { rotate: 70, scale: 1.12 }, 0)
       .fromTo(shade, { opacity: 0 }, { opacity: 0.6 }, 0);
-    ScrollTrigger.create({ ...covering, pin: true, pinSpacing: false, scrub: true, animation: layers });
+    ScrollTrigger.create({
+      ...covering,
+      pin: true,
+      pinSpacing: false,
+      anticipatePin: 1, // start the hold a moment early, so a fast scroll never shows a jump
+      scrub: true,
+      animation: layers,
+      onToggle: layersWhileActive([copy, giant, mascot, rosette, shade]),
+    });
 
     // he watches the pointer: a small tilt from the feet (mouse only)
     if (mascot && window.matchMedia("(pointer: fine)").matches) {
       const tilt = gsap.quickTo(mascot, "rotation", { duration: 0.9, ease: "power3.out" });
-      const onMove = (e: PointerEvent) => {
+      // measured when the pointer comes in, not on every move (no layout work per move)
+      let centre = 0;
+      const onEnter = () => {
         const box = (mascot as HTMLElement).getBoundingClientRect();
-        const dx = (e.clientX - (box.left + box.width / 2)) / window.innerWidth;
-        tilt(gsap.utils.clamp(-4, 4, dx * 8));
+        centre = box.left + box.width / 2;
+      };
+      const onMove = (e: PointerEvent) => {
+        tilt(gsap.utils.clamp(-4, 4, ((e.clientX - centre) / window.innerWidth) * 8));
       };
       const onLeave = () => tilt(0);
+      onEnter();
+      hero.addEventListener("pointerenter", onEnter);
       hero.addEventListener("pointermove", onMove);
       hero.addEventListener("pointerleave", onLeave);
       return () => {
+        hero.removeEventListener("pointerenter", onEnter);
         hero.removeEventListener("pointermove", onMove);
         hero.removeEventListener("pointerleave", onLeave);
       };

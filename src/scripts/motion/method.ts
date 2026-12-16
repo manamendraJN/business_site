@@ -30,7 +30,11 @@ export function initMethod(mm: gsap.MatchMedia) {
         const note = step.querySelector("[data-step-note]");
         const num = step.querySelector(".step-num");
         gsap.set(step, { perspective: 900 });
-        gsap.timeline({ scrollTrigger: { trigger: step, start: "top 80%", once: true } })
+        gsap.timeline({
+          scrollTrigger: { trigger: step, start: "top 80%", once: true },
+          // done: drop the 3D settings (each would keep a GPU layer alive)
+          onComplete: () => gsap.set([step, num, note], { clearProps: "transform,opacity,perspective" }),
+        })
           .from(num, { scale: 0, duration: 0.4, ease: "back.out(2.2)" })
           .from(note, { rotateX: -75, opacity: 0, duration: 0.8, ease: "back.out(1.4)" }, "-=0.2");
       });

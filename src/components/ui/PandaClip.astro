@@ -8,7 +8,18 @@
  * see-through mask on the bottom half. A tiny WebGL shader joins the two, so
  * the panda stands on the page with nothing behind him, in every browser.
  *
+ * Chrome, Edge, Firefox and Android play <name>.webm instead: the same clip
+ * as a VP9 video with real transparency (made from the stacked file with the
+ * same edge maths), so the browser shows it by itself with no drawing work
+ * at all. Safari and every iPhone/iPad browser cannot show see-through WebM,
+ * so they keep the WebGL player.
+ *
  * - Plays only while on screen (saves data and battery), muted, inline.
+ * - Smooth scrolling: the players are set up while the page is idle (never
+ *   in the middle of a scroll), and a picture is sent to the graphics chip
+ *   only when the video has a new frame.
+ * - Shadow: a soft static oval under the feet (a CSS filter on a moving
+ *   video would be redrawn every frame).
  * - `once`: plays one time each time it comes into view, then holds the
  *   last frame (the footer walk-in); otherwise it loops.
  * - `tight`: for a light background. Trims the soft cut-out edge a little
@@ -16,7 +27,8 @@
  *   shows around him on cream.
  * - Reduced motion, or no WebGL: a still, see-through picture (poster).
  * - Decorative: hidden from screen readers.
- * Files: public/video/<name>.mp4 (stacked) and <name>.webp (still).
+ * Files: public/video/<name>.mp4 (stacked), <name>.webm (see-through) and
+ * <name>.webp (still).
  */
 import { PANDA_CLIPS, type PandaClipName } from "@/lib/pandaClips";
 
@@ -35,6 +47,7 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
   style={`aspect-ratio:${width} / ${height}`}
   data-panda-clip
   data-src={`/video/${name}.mp4`}
+  data-webm={`/video/${name}.webm`}
   data-once={once ? "" : undefined}
   data-tight={tight ? "" : undefined}
   aria-hidden="true"
@@ -45,16 +58,33 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
 </div>
 
 <style>
-  .panda-clip { position: relative; }
+  .panda-clip { position: relative; isolation: isolate; }
+  /* soft floor shadow (static, so it costs nothing while he moves) */
+  .panda-clip::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 14%;
+    right: 14%;
+    bottom: -2%;
+    height: 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.25) 55%, transparent);
+    pointer-events: none;
+  }
   .pc-still,
-  .pc-canvas {
+  .pc-canvas,
+  .panda-clip :global(.pc-video) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
-  .pc-canvas { opacity: 0; transition: opacity 0.25s; }
-  .panda-clip.is-playing .pc-canvas { opacity: 1; }
+  .pc-canvas,
+  .panda-clip :global(.pc-video) { opacity: 0; transition: opacity 0.25s; }
+  .panda-clip.is-playing .pc-canvas,
+  .panda-clip.is-playing :global(.pc-video) { opacity: 1; }
+  .panda-clip.is-native .pc-canvas { display: none; }
   .panda-clip.is-playing .pc-still { opacity: 0; }
 </style>
 
@@ -74,6 +104,58 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     }`;
 
   type Player = { stop: () => void };
+
+  // Browsers that show see-through WebM by themselves (not Safari/WebKit:
+  // it plays WebM but drops the transparency, so it gets the WebGL player)
+  const ua = navigator.userAgent;
+  const webkitOnly =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ||
+    (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua));
+  const nativeAlpha = !webkitOnly && document.createElement("video").canPlayType('video/webm; codecs="vp9"') !== "";
+
+  /** The simple player: a see-through video the browser shows by itself. */
+  function makeNative(root: HTMLElement): Player {
+    const once = root.hasAttribute("data-once");
+    const video = document.createElement("video");
+    video.className = "pc-video";
+    video.muted = true;
+    video.playsInline = true;
+    video.loop = !once;
+    video.preload = "auto";
+    video.disablePictureInPicture = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("aria-hidden", "true");
+    video.src = root.dataset.webm!;
+    root.classList.add("is-native");
+    root.appendChild(video);
+    // swap the still for the video once its first frame is on screen
+    const mark = () => root.classList.add("is-playing");
+    video.addEventListener(
+      "playing",
+      () => ("requestVideoFrameCallback" in video ? video.requestVideoFrameCallback(mark) : mark()),
+      { once: true },
+    );
+    (root as HTMLElement & { _show?: (on: boolean) => void })._show = (on: boolean) => {
+      if (on) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        // a walk-in starts again from the beginning next time it is seen
+        if (once && video.currentTime > 0) video.currentTime = 0;
+      }
+    };
+    return {
+      stop() {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        video.remove();
+        root.classList.remove("is-native", "is-playing");
+      },
+    };
+  }
   let players: Player[] = [];
   let near: IntersectionObserver | undefined;
   let seen: IntersectionObserver | undefined;
@@ -120,20 +202,42 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     video.src = root.dataset.src!;
 
     let raf = 0;
+    let vfc = 0;
+    let sized = false;
+    let marked = false;
+    gl.viewport(0, 0, canvas.width, canvas.height);
     const draw = () => {
       if (video.readyState < 2) return;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+      if (!sized) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+        sized = true;
+      } else {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, video);
+      }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      root.classList.add("is-playing");
+      if (!marked) {
+        root.classList.add("is-playing");
+        marked = true;
+      }
+    };
+    // draw once per new video frame (24-30 a second), not every screen refresh
+    const rvfc = "requestVideoFrameCallback" in video;
+    const onFrame = () => {
+      draw();
+      if (!video.paused && !video.ended) vfc = video.requestVideoFrameCallback(onFrame);
     };
     const loop = () => {
       draw();
       if (!video.paused && !video.ended) raf = requestAnimationFrame(loop);
     };
     video.addEventListener("playing", () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(loop);
+      if (rvfc) {
+        video.cancelVideoFrameCallback(vfc);
+        vfc = video.requestVideoFrameCallback(onFrame);
+      } else {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(loop);
+      }
     });
     video.addEventListener("ended", draw);
     video.addEventListener("seeked", draw);
@@ -152,6 +256,7 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     return {
       stop() {
         cancelAnimationFrame(raf);
+        if (rvfc) video.cancelVideoFrameCallback(vfc);
         video.pause();
         video.removeAttribute("src");
         video.load();
@@ -160,26 +265,46 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     };
   }
 
+  // set-up work (WebGL, shader, video) runs in idle time, never mid-scroll
+  type Idle = (cb: () => void, opts?: { timeout: number }) => number;
+  const idle: Idle =
+    "requestIdleCallback" in window
+      ? (cb, opts) => window.requestIdleCallback(cb, opts)
+      : (cb) => window.setTimeout(cb, 120);
+  let generation = 0;
+
   function startClips() {
     stopClips();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const roots = document.querySelectorAll<HTMLElement>("[data-panda-clip]");
+    const roots = [...document.querySelectorAll<HTMLElement>("[data-panda-clip]")];
     if (!roots.length) return;
     type El = HTMLElement & { _show?: (on: boolean) => void; _made?: boolean };
-    // 1. load the clip a little before it scrolls into view
+    const gen = ++generation;
+    const make = (el: El) => {
+      if (gen !== generation || el._made) return;
+      el._made = true;
+      const p = nativeAlpha && el.dataset.webm ? makeNative(el) : makePlayer(el);
+      if (p) players.push(p);
+      seen?.unobserve(el);
+      seen?.observe(el); // re-check now that the player exists
+    };
+    // 1. set every clip up, one at a time, whenever the page is idle
+    const pump = () =>
+      idle(() => {
+        const el = roots.find((r) => !(r as El)._made) as El | undefined;
+        if (!el || gen !== generation) return;
+        make(el);
+        pump();
+      }, { timeout: 3000 });
+    pump();
+    // ...and a clip that is about to come into view jumps the queue
     near = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
           const el = e.target as El;
-          if (e.isIntersecting && !el._made) {
-            el._made = true;
-            const p = makePlayer(el);
-            if (p) players.push(p);
-            seen?.unobserve(el);
-            seen?.observe(el); // re-check now that the player exists
-          }
+          if (e.isIntersecting && !el._made) idle(() => make(el), { timeout: 150 });
         }),
-      { rootMargin: "300px 0px" },
+      { rootMargin: "100% 0px" },
     );
     // 2. play while on screen; a walk-in waits until most of it is visible
     seen = new IntersectionObserver(
@@ -197,10 +322,12 @@ const { file: name, width, height } = PANDA_CLIPS[clip];
     });
   }
   function stopClips() {
+    generation++;
     near?.disconnect();
     seen?.disconnect();
     players.forEach((p) => p.stop());
     players = [];
+    document.querySelectorAll<HTMLElement & { _made?: boolean }>("[data-panda-clip]").forEach((r) => (r._made = false));
   }
   document.addEventListener("astro:page-load", startClips);
   document.addEventListener("astro:before-swap", stopClips);

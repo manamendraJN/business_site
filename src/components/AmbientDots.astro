@@ -16,6 +16,7 @@
  * - Over the cards (.card-raised) the dots are dimmed to a quarter, so a
  *   card reads as a solid surface with only a faint hint of them.
  * - Reduced motion: one still frame; no movement, no mouse.
+ * - Drawn with WebGL in a single draw per frame (smooth on phones too).
  */
 ---
 <div class="ambient" aria-hidden="true" transition:persist="ambient-dots" data-ambient>
@@ -29,153 +30,254 @@
     z-index: 45; /* over the page, under the chat button (50) and the header (60) */
     pointer-events: none;
     mix-blend-mode: screen;
-    /* --top: where the hero ends; --bottom: where the footer starts */
-    --top: 0px;
-    --bottom: 100vh;
-    -webkit-mask-image: linear-gradient(to bottom,
-      transparent var(--top), #000 calc(var(--top) + 160px),
-      #000 calc(var(--bottom) - 160px), transparent var(--bottom));
-    mask-image: linear-gradient(to bottom,
-      transparent var(--top), #000 calc(var(--top) + 160px),
-      #000 calc(var(--bottom) - 160px), transparent var(--bottom));
   }
   .ambient canvas { display: block; width: 100%; height: 100%; }
 </style>
 
 <script>
+  /*
+   * Drawn on the graphics chip (WebGL): every dot's wave, colour, fade, the
+   * cut-off at the hero and footer, the dimming over cards and the clear oval
+   * round each panda are worked out there, in one draw per frame. The page's
+   * own work per frame is only reading where the few cards and pandas that
+   * are on screen sit (tracked with IntersectionObservers, so off-screen ones
+   * are never measured).
+   */
+  const MAX_CARDS = 12;
+  const MAX_HOLES = 4;
+
+  const VERT = `
+    attribute vec2 a_idx;
+    uniform vec2 u_res;
+    uniform float u_dpr, u_cols, u_rows, u_gap, u_time, u_roll, u_mouse, u_top, u_bottom, u_fadeLen, u_dim;
+    uniform vec4 u_cards[${MAX_CARDS}];
+    uniform int u_nCards;
+    uniform vec4 u_holes[${MAX_HOLES}];
+    uniform int u_nHoles;
+    varying vec4 v_col;
+    void main() {
+      float depth = u_rows * u_gap;
+      float z = 1.0 + mod(a_idx.y * u_gap - u_roll + depth, depth);
+      float fade = min(1.0, (depth + 1.0 - z) / 2.2);
+      float x = (a_idx.x / (u_cols - 1.0) - 0.5) * 26.0;
+      float y = sin(x * 0.42 + u_time + u_mouse * 1.4) * cos(z * 0.55 - u_time * 0.7) * 0.9
+              + sin((x + z) * 0.24 + u_time * 0.6) * 0.5;
+      float sx = u_res.x * 0.5 + (x / z) * u_res.x * 0.2;
+      float sy = u_res.y * 0.34 + ((2.4 - y) / z) * u_res.y * 0.3;
+      float k = (y + 1.4) / 2.8;
+      vec3 col = k > 0.62 ? vec3(0.957, 0.698, 0.235) : (k > 0.35 ? vec3(0.878, 0.322, 0.173) : vec3(0.102, 0.549, 0.502));
+      float a = min(0.95, 0.24 + 1.0 / z) * (0.5 + k * 0.5) * fade;
+      // never over the hero or the footer: soft cut at their edges
+      a *= clamp((sy - u_top) / u_fadeLen, 0.0, 1.0) * clamp((u_bottom - sy) / u_fadeLen, 0.0, 1.0);
+      // over a card only a faint hint shows
+      for (int i = 0; i < ${MAX_CARDS}; i++) {
+        if (i >= u_nCards) break;
+        vec4 g = u_cards[i];
+        if (sx > g.x && sx < g.x + g.z && sy > g.y && sy < g.y + g.w) { a *= u_dim; break; }
+      }
+      // the pandas stay clear: a soft oval round each one
+      for (int i = 0; i < ${MAX_HOLES}; i++) {
+        if (i >= u_nHoles) break;
+        vec4 o = u_holes[i];
+        vec2 d = (vec2(sx, sy) - o.xy) / o.zw;
+        float dd = dot(d, d);
+        if (dd < 1.0) a *= clamp((dd - 0.55) / 0.45, 0.0, 1.0);
+      }
+      float size = max(0.85, 3.1 / z) * u_dpr;
+      a *= min(1.0, size);
+      v_col = vec4(col * a, a);
+      gl_PointSize = max(1.0, size);
+      gl_Position = a > 0.01
+        ? vec4(sx / u_res.x * 2.0 - 1.0, 1.0 - sy / u_res.y * 2.0, 0.0, 1.0)
+        : vec4(2.0, 2.0, 0.0, 1.0); // nothing to show: off the canvas
+    }`;
+  const FRAG = `precision mediump float; varying vec4 v_col; void main() { gl_FragColor = v_col; }`;
+
   const layer = document.querySelector<HTMLElement>("[data-ambient]");
   const canvas = document.querySelector<HTMLCanvasElement>("[data-ambient-canvas]");
-  const ctx = canvas?.getContext("2d");
+  const gl = canvas?.getContext("webgl", {
+    alpha: true,
+    premultipliedAlpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+  });
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = window.matchMedia("(pointer: fine)").matches;
-
-  const COLOURS = {
-    teal: [26, 140, 128],
-    clay: [224, 82, 44],
-    marigold: [244, 178, 60],
-  } as const;
+  const CARD_DIM = 0.25; // how much of the dots still shows over a card
+  const FADE = 160; // css px: soft edge where the hero ends and the footer starts
 
   let w = 0;
   let h = 0;
   let dpr = 1;
-  let cols = 80;
-  let rows = 38;
-  let visible = true;
+  let cols = 84;
+  let rows = 40;
+  let count = 0;
   let mouseX = 0; // -1..1, eased
   let mouseTarget = 0;
+  let shown = true; // false while the visible band is empty (hero or footer fills the screen)
+
+  type U = Record<string, WebGLUniformLocation | null>;
+  let u: U = {};
+  let buf: WebGLBuffer | null = null;
+
+  function setup(): boolean {
+    if (!gl) return false;
+    const sh = (type: number, src: string) => {
+      const x = gl.createShader(type)!;
+      gl.shaderSource(x, src);
+      gl.compileShader(x);
+      return x;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+    gl.useProgram(prog);
+    for (const n of ["u_res", "u_dpr", "u_cols", "u_rows", "u_gap", "u_time", "u_roll", "u_mouse", "u_top", "u_bottom", "u_fadeLen", "u_dim", "u_cards", "u_nCards", "u_holes", "u_nHoles"]) {
+      u[n] = gl.getUniformLocation(prog, n);
+    }
+    buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    const loc = gl.getAttribLocation(prog, "a_idx");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+    gl.uniform1f(u.u_gap, 0.35);
+    gl.uniform1f(u.u_dim, CARD_DIM);
+    return true;
+  }
 
   function resize() {
-    if (!canvas) return;
+    if (!gl || !canvas) return;
     dpr = Math.min(1.5, window.devicePixelRatio || 1);
     w = Math.round(window.innerWidth * dpr);
     h = Math.round(window.innerHeight * dpr);
     canvas.width = w;
     canvas.height = h;
+    gl.viewport(0, 0, w, h);
     const small = window.innerWidth < 700;
-    cols = small ? 46 : 84;
-    rows = small ? 30 : 40;
-  }
-
-  function draw(time: number) {
-    if (!ctx) return;
-    ctx.clearRect(0, 0, w, h);
-    const tt = time * 0.45;
-    mouseX += (mouseTarget - mouseX) * 0.03;
-    const gap = 0.35; // distance between rows
-    const depth = rows * gap;
-    // scrolling rolls the field toward you
-    const roll = ((window.scrollY * 0.0022) % gap + gap) % gap;
-    for (let r = 0; r < rows; r++) {
-      const z = 1 + ((r * gap - roll + depth) % depth);
-      const fade = Math.min(1, (depth + 1 - z) / 2.2); // fade the far rows in
-      for (let c = 0; c < cols; c++) {
-        const x = (c / (cols - 1) - 0.5) * 26;
-        const y =
-          Math.sin(x * 0.42 + tt + mouseX * 1.4) * Math.cos(z * 0.55 - tt * 0.7) * 0.9 +
-          Math.sin((x + z) * 0.24 + tt * 0.6) * 0.5;
-        const sx = w / 2 + (x / z) * w * 0.2;
-        const sy = h * 0.34 + ((2.4 - y) / z) * h * 0.3;
-        if (sx < -4 || sx > w + 4 || sy > h + 4) continue;
-        const k = (y + 1.4) / 2.8; // 0 = trough, 1 = crest
-        const col = k > 0.62 ? COLOURS.marigold : k > 0.35 ? COLOURS.clay : COLOURS.teal;
-        let a = Math.min(0.95, 0.24 + 1.0 / z) * (0.5 + k * 0.5) * fade;
-        if (a <= 0.01) continue;
-        if (cards.some((g) => sx > g.x && sx < g.x + g.w && sy > g.y && sy < g.y + g.h)) a *= CARD_DIM;
-        // keep the panda clear: dots fade out in a soft oval around him
-        let clear = 1;
-        for (const o of holes) {
-          const dx = (sx - o.x) / o.rx;
-          const dy = (sy - o.y) / o.ry;
-          const d = dx * dx + dy * dy;
-          if (d < 1) clear = Math.min(clear, Math.max(0, (d - 0.55) / 0.45));
-        }
-        if (clear <= 0) continue;
-        a *= clear;
-        const s = Math.max(0.85, 3.1 / z) * dpr;
-        ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${a.toFixed(3)})`;
-        ctx.fillRect(sx - s / 2, sy - s / 2, s, s);
-      }
+    const c = small ? 46 : 84;
+    const r = small ? 30 : 40;
+    if (c !== cols || r !== rows || !count) {
+      cols = c;
+      rows = r;
+      const idx = new Float32Array(cols * rows * 2);
+      let i = 0;
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { idx[i++] = x; idx[i++] = y; }
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      count = cols * rows;
     }
+    gl.uniform2f(u.u_res, w, h);
+    gl.uniform1f(u.u_dpr, dpr);
+    gl.uniform1f(u.u_cols, cols);
+    gl.uniform1f(u.u_rows, rows);
+    gl.uniform1f(u.u_fadeLen, FADE * dpr);
   }
 
-  // keep the dots off the Home hero and the footer: cut the layer at their edges
+  // ---- what is on screen (only these are measured each frame) ----
+  let heroNext: Element | null = null; // the section that rises over the held hero
   let hero: Element | null = null;
   let footer: Element | null = null;
-  let pandas: Element[] = [];
-  let holes: { x: number; y: number; rx: number; ry: number }[] = [];
-  const CARD_DIM = 0.25; // how much of the dots still shows over a card
-  let cardEls: Element[] = [];
-  let cards: { x: number; y: number; w: number; h: number }[] = [];
-  function place() {
-    if (!layer) return;
-    const vh = window.innerHeight;
-    // dots start at the top of the section after the hero: it rises over the
-    // held hero, so this is the hero's visible bottom (GSAP wraps a held
-    // element in a .pin-spacer, so look past that)
-    let top = 0;
+  const onScreen = new Set<Element>();
+  let io: IntersectionObserver | null = null;
+  const cardData = new Float32Array(MAX_CARDS * 4);
+  const holeData = new Float32Array(MAX_HOLES * 4);
+
+  function track() {
+    io?.disconnect();
+    onScreen.clear();
+    hero = document.querySelector('[data-scene="hero-panda"]');
+    footer = document.querySelector("[data-site-footer]");
+    heroNext = null;
     if (hero) {
+      // GSAP wraps a held element in a .pin-spacer, so look past that
       const host = hero.parentElement?.classList.contains("pin-spacer") ? hero.parentElement : hero;
-      const next = host.nextElementSibling;
-      const edge = next ? next.getBoundingClientRect().top : hero.getBoundingClientRect().bottom;
-      top = Math.min(vh, Math.max(0, edge));
+      heroNext = host.nextElementSibling;
     }
-    const bottom = footer ? Math.min(vh + 200, Math.max(0, footer.getBoundingClientRect().top)) : vh + 200;
-    layer.style.setProperty("--top", `${Math.round(top)}px`);
-    layer.style.setProperty("--bottom", `${Math.round(bottom)}px`);
-    visible = bottom - top > 40;
-    cards = [];
-    for (const el of cardEls) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh || r.width === 0) continue;
-      cards.push({ x: r.left * dpr, y: r.top * dpr, w: r.width * dpr, h: r.height * dpr });
-    }
-    holes = [];
-    for (const el of pandas) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh || r.width === 0) continue;
-      holes.push({
-        x: (r.left + r.width / 2) * dpr,
-        y: (r.top + r.height / 2) * dpr,
-        rx: r.width * 0.5 * dpr,
-        ry: r.height * 0.56 * dpr,
-      });
-    }
+    io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target))),
+      { rootMargin: "200px 0px" },
+    );
+    const watch = [...document.querySelectorAll(".card-raised, [data-panda-clip]")];
+    if (hero) watch.push(hero);
+    if (footer) watch.push(footer);
+    watch.forEach((el) => io!.observe(el));
   }
 
-  if (layer && canvas && ctx) {
+  function place() {
+    if (!gl) return;
+    const vh = window.innerHeight;
+    // dots start where the section after the hero begins, and stop at the footer
+    let top = 0;
+    if (hero && onScreen.has(hero)) {
+      const edge = heroNext ? heroNext.getBoundingClientRect().top : hero.getBoundingClientRect().bottom;
+      top = Math.min(vh, Math.max(0, edge));
+    }
+    const bottom = footer && onScreen.has(footer) ? Math.min(vh + 200, Math.max(0, footer.getBoundingClientRect().top)) : vh + 200;
+    shown = bottom - top > 40;
+    gl.uniform1f(u.u_top, top * dpr);
+    gl.uniform1f(u.u_bottom, bottom * dpr);
+    if (!shown) return;
+    let nc = 0;
+    let nh = 0;
+    for (const el of onScreen) {
+      if (el === hero || el === footer) continue;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh || r.width === 0) continue;
+      if ((el as HTMLElement).hasAttribute("data-panda-clip")) {
+        if (nh >= MAX_HOLES) continue;
+        holeData.set([(r.left + r.width / 2) * dpr, (r.top + r.height / 2) * dpr, r.width * 0.5 * dpr, r.height * 0.56 * dpr], nh * 4);
+        nh++;
+      } else {
+        if (nc >= MAX_CARDS) continue;
+        cardData.set([r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr], nc * 4);
+        nc++;
+      }
+    }
+    gl.uniform4fv(u.u_cards, cardData);
+    gl.uniform1i(u.u_nCards, nc);
+    gl.uniform4fv(u.u_holes, holeData);
+    gl.uniform1i(u.u_nHoles, nh);
+  }
+
+  let cleared = false;
+  function draw(seconds: number) {
+    if (!gl) return;
+    if (!shown) {
+      // nothing of the band is visible: clear once, then rest
+      if (!cleared) { gl.clear(gl.COLOR_BUFFER_BIT); cleared = true; }
+      return;
+    }
+    cleared = false;
+    mouseX += (mouseTarget - mouseX) * 0.03;
+    const gap = 0.35;
+    gl.uniform1f(u.u_time, seconds * 0.45);
+    gl.uniform1f(u.u_roll, ((window.scrollY * 0.0022) % gap + gap) % gap); // scrolling rolls the field toward you
+    gl.uniform1f(u.u_mouse, mouseX);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.POINTS, 0, count);
+  }
+
+  if (layer && canvas && gl && setup()) {
     resize();
+    track();
     window.addEventListener("resize", () => {
       resize();
       place();
       if (still) draw(0);
     });
     document.addEventListener("astro:page-load", () => {
-      hero = document.querySelector('[data-scene="hero-panda"]');
-      footer = document.querySelector("[data-site-footer]");
-      pandas = [...document.querySelectorAll("[data-panda-clip]")];
-      cardEls = [...document.querySelectorAll(".card-raised")];
-      place();
-      if (still) draw(0);
+      track();
+      // the observers report on the next frame; draw once they have
+      requestAnimationFrame(() => {
+        place();
+        if (still) draw(0);
+      });
     });
 
     if (still) {
@@ -193,7 +295,6 @@
         },
         { passive: true },
       );
-      draw(0);
     } else {
       if (fine) {
         window.addEventListener(
@@ -204,11 +305,15 @@
       }
       const start = performance.now();
       const frame = (now: number) => {
-        place();
-        if (visible && !document.hidden) draw((now - start) / 1000);
+        if (!document.hidden) {
+          place();
+          draw((now - start) / 1000);
+        }
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
     }
+  } else if (layer) {
+    layer.hidden = true; // no WebGL: no dots (the page is complete without them)
   }
 </script>
