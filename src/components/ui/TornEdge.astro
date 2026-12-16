@@ -2,7 +2,10 @@
 /**
  * Custom shape divider: a torn paper edge (never a straight line).
  * `color` is a token name, e.g. "paper", "ink", "sea-deep".
+ * Dark theme: torn edges are switched off (sections meet on a thin line
+ * instead). Set SHOW to true to bring them back.
  */
+const SHOW = false;
 import { tornEdge } from "@/lib/paper";
 
 interface Props {
@@ -15,7 +18,7 @@ interface Props {
 const { color, side = "top", seed = 7, class: className = "" } = Astro.props;
 const d = tornEdge(seed);
 ---
-<svg
+{SHOW && <svg
   class:list={["pointer-events-none block h-[clamp(18px,3vw,40px)] w-full", className]}
   viewBox="0 0 1000 100"
   preserveAspectRatio="none"
@@ -23,4 +26,4 @@ const d = tornEdge(seed);
   style={side === "bottom" ? "transform: scaleY(-1)" : undefined}
 >
   <path d={d} fill={`var(--color-${color})`} />
-</svg>
+</svg>}

@@ -6,13 +6,13 @@
  * project's screenshot floating beside the cursor; each row leads to the
  * project's story on the Work page.
  * Ends with the repeated call to action.
- * With motion, this whole section rises over the hero like a new sheet of
- * paper laid on top (scroll-driven; the hero sinks back beneath it).
+ * Dark theme: the call to action is a glowing clay card with our panda
+ * giving a thumbs-up over its edge.
  */
 import { Image } from "astro:assets";
 import PopText from "../ui/PopText.astro";
 import CtaButton from "../ui/CtaButton.astro";
-import TornEdge from "../ui/TornEdge.astro";
+import pandaThumbs from "../../assets/panda/panda-thumbsup.png";
 import { home, projects, cta } from "@/content/site";
 
 const p = home.proof;
@@ -20,14 +20,13 @@ const c = home.proofCta;
 const arrow = "M5 12h13M13 6l6 6-6 6";
 ---
 <section data-scene="proof" class="proof relative bg-paper-deep py-section text-ink" aria-labelledby="proof-title">
-  <TornEdge color="paper-deep" side="top" seed={13} class="proof-edge absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
   <div class="grid items-end gap-8 px-gutter md:grid-cols-12">
     <div class="md:col-span-7">
       <p class="eyebrow text-clay-deep">{p.eyebrow}</p>
-      <h2 id="proof-title" class="mt-4 text-heading"><PopText as="span" text={p.headline} emClass="text-clay-deep" /></h2>
+      <h2 id="proof-title" class="mt-4 text-heading"><PopText as="span" text={p.headline} emClass="text-marigold" /></h2>
     </div>
     <div class="md:col-span-5">
-      <p class="max-w-[38ch] text-lead">{p.intro}</p>
+      <p class="max-w-[38ch] text-lead text-ink-soft">{p.intro}</p>
       <a href="/work/" class="link-ink mt-5 inline-flex items-center gap-2 font-bold text-clay-deep">
         {p.more}
         <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true"><path d={arrow} stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -62,29 +61,50 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
   </div>
 
   <!-- repeated call to action -->
-  <div class="proof-cta mx-gutter mt-section grid items-center gap-8 rounded-paper bg-marigold p-8 text-ink shadow-lift md:grid-cols-12 md:p-12">
-    <div class="md:col-span-8">
-      <PopText as="h2" text={c.headline} class="text-heading" emClass="text-clay-deep" />
-      <p class="mt-4 max-w-[44ch] text-lead">{c.text}</p>
+  <div class="proof-cta mx-gutter mt-section" data-reveal>
+    <div class="proof-cta-text">
+      <PopText as="h2" text={c.headline} class="text-heading" emClass="proof-cta-em" />
+      <p class="mt-4 max-w-[40ch] text-lead">{c.text}</p>
+      <CtaButton href={cta.href} label={c.button} class="proof-cta-btn mt-8" />
     </div>
-    <div class="md:col-span-4 md:justify-self-end">
-      <CtaButton href={cta.href} label={c.button} />
-    </div>
+    <Image src={pandaThumbs} alt="" widths={[300, 460, 640]} sizes="(min-width: 768px) 24vw, 46vw" loading="lazy" class="proof-cta-panda" />
   </div>
 </section>
 
 <style>
-  .proof { isolation: isolate; }
-  /* With motion: overlap the last screen of the hero and sit above it, so
-     scrolling slides this sheet up over the hero. */
-  :global(html.motion) .proof { margin-top: -100svh; z-index: 2; }
-  :global(.proof-edge) {
-    filter: drop-shadow(0 -14px 18px rgb(30 26 21 / 0.35));
-    /* keep the shadow above the edge only: without this its blur spills a
-       few pixels below the edge and draws a pale line across the sheet */
-    clip-path: inset(-80px -40px 0 -40px);
+  .proof { isolation: isolate; border-top: 1px solid rgb(243 235 222 / 0.06); }
+
+  /* ---- The call to action: a glowing clay card, the panda over its edge ---- */
+  .proof-cta {
+    position: relative;
+    display: grid;
+    align-items: end;
+    gap: 1rem;
+    padding: clamp(2rem, 4vw, 3.5rem);
+    padding-bottom: 0;
+    border-radius: var(--radius-card);
+    background:
+      radial-gradient(60% 90% at 85% 100%, rgb(244 178 60 / 0.55), transparent 70%),
+      linear-gradient(135deg, #f59a6a, var(--color-ember) 55%, #e85d32);
+    color: var(--color-night);
+    box-shadow: 0 40px 90px -40px rgb(224 82 44 / 0.7);
   }
-  .proof-cta { transform: rotate(-0.6deg); }
+  .proof-cta-text { padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .proof-cta :global(.proof-cta-em) { color: #3b1408; }
+  /* on clay the button turns black, with cream text */
+  .proof-cta :global(.proof-cta-btn) { background: var(--color-night); color: var(--color-ink); }
+  .proof-cta :global(.proof-cta-btn:hover) { background: #000; box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.8); }
+  .proof-cta :global(.proof-cta-panda) {
+    justify-self: center;
+    width: min(60vw, 17rem);
+    height: auto;
+    margin-top: -1rem;
+    filter: drop-shadow(0 20px 30px rgb(60 20 8 / 0.5));
+  }
+  @media (min-width: 768px) {
+    .proof-cta { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); padding-right: clamp(1rem, 3vw, 3rem); }
+    .proof-cta :global(.proof-cta-panda) { width: min(100%, 21rem); margin-top: -5rem; justify-self: end; }
+  }
 
   /* ---- Project index ---- */
   .proof-index ul { border-top: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent); }
@@ -149,7 +169,7 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
       width: 22rem;
       aspect-ratio: 2 / 1;
       overflow: hidden;
-      border: 6px solid var(--color-paper);
+      border: 1px solid rgb(243 235 222 / 0.18);
       border-radius: var(--radius-paper);
       box-shadow: var(--shadow-lift);
       pointer-events: none;

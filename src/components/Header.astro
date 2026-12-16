@@ -1,7 +1,7 @@
 ---
 /**
- * Header: paper index tabs hanging from the top edge, like the tabs of a
- * notebook. Every page and the call to action stay one tap away.
+ * Header: the logo, the pages in one glass pill, and the call to action.
+ * Every page and the call to action stay one tap away.
  */
 import Logo from "@/components/ui/Logo.astro";
 import { business, nav, cta, contact } from "@/content/site";
@@ -92,61 +92,78 @@ const isActive = (href: string) => (href === "/" ? current === "/" : current.sta
 </script>
 
 <style>
+  /* Dark theme header: logo on the left, the pages in one glass pill in the
+     middle, the call to action on the right. Fixed, never covers content. */
   .site-header {
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 60;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0 var(--spacing-gutter);
+    padding: 1rem var(--spacing-gutter);
     pointer-events: none;
   }
   .site-header > * { pointer-events: auto; }
+  /* a dark fade behind the bar, so page text never shows through under it */
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1.75rem 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(14 12 10 / 0.92) 0%, rgb(14 12 10 / 0.7) 55%, transparent 100%);
+    pointer-events: none;
+  }
 
   .tab {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 1.15rem 1rem 0.75rem;
-    border-radius: 0 0 0.6rem 0.6rem;
-    /* a lighter, brighter paper than the page, with a thin edge and a clear
-       shadow, so the tabs stand out from the page behind them */
-    background: #fdfbf5;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
     color: var(--color-ink);
     font-weight: 500;
     font-size: 0.95rem;
     letter-spacing: 0.01em;
     line-height: 1;
-    box-shadow:
-      0 0 0 1px rgb(28 26 23 / 0.1),
-      0 2px 3px rgb(28 26 23 / 0.08),
-      0 12px 24px -10px rgb(28 26 23 / 0.3);
-    transition: transform 0.35s var(--ease-paper), background-color 0.25s;
+    transition: background-color 0.25s var(--ease-paper), color 0.25s, box-shadow 0.25s;
   }
-  /* Pull a tab down a little on hover, like lifting a page */
-  .tab:hover { transform: translateY(5px); }
-  .tab-logo { padding-left: 0.9rem; padding-right: 1.1rem; font-size: 1.1rem; }
+  .tab-logo { padding-left: 0.4rem; font-size: 1.1rem; }
 
-  .tab-nav { display: none; gap: 0.4rem; }
-  /* page tabs: the same crisp cream as the logo tab, warm marigold on hover,
-     and the current page in ink */
-  .tab-page { color: var(--color-ink); padding-top: 1rem; }
-  .tab-page:hover { background: var(--color-paper-deep); color: var(--color-ink); }
-  .tab-page.is-active { background: var(--color-ink); color: var(--color-paper); padding-top: 1.4rem; }
+  .tab-nav {
+    display: none;
+    gap: 0.15rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: rgb(21 18 15 / 0.62);
+    box-shadow: inset 0 0 0 1px rgb(243 235 222 / 0.09), 0 12px 30px -14px rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+  .tab-page { color: var(--color-ink-soft); min-height: 2.5rem; padding: 0.55rem 1rem; }
+  .tab-page:hover { color: var(--color-ink); background: rgb(243 235 222 / 0.07); }
+  .tab-page.is-active { color: var(--color-night); background: var(--color-ink); }
 
-  /* a faint light ring keeps it visible on the deep terracotta project band */
-  .tab-cta { background: var(--color-clay-deep); color: var(--color-paper); box-shadow: 0 0 0 1px rgb(245 238 226 / 0.25), var(--shadow-paper); padding-top: 1.35rem; padding-bottom: 0.9rem; }
-  .tab-cta:hover { background: color-mix(in srgb, var(--color-clay-deep) 82%, var(--color-ink)); }
-  .tab-menu { background: var(--color-ink); color: var(--color-paper); cursor: pointer; }
+  .tab-cta { background: var(--color-ember); color: var(--color-night); font-weight: 600; }
+  .tab-cta:hover { background: color-mix(in srgb, var(--color-ember) 80%, var(--color-marigold)); box-shadow: var(--shadow-glow); }
+  .tab-menu {
+    background: rgb(21 18 15 / 0.7);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px rgb(243 235 222 / 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    cursor: pointer;
+  }
 
   @media (min-width: 900px) {
     .tab-nav { display: flex; }
     .tab-menu { display: none; }
   }
   @media (max-width: 420px) {
-    .tab { padding-left: 0.75rem; padding-right: 0.75rem; font-size: 0.875rem; }
+    .tab { padding-left: 0.8rem; padding-right: 0.8rem; font-size: 0.875rem; }
+    .tab-logo { padding-left: 0.2rem; }
   }
 
   .site-menu {

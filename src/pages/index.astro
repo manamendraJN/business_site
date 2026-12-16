@@ -1,21 +1,24 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import HeroTear from "@/components/home/HeroTear.astro";
+import HeroPanda from "@/components/home/HeroPanda.astro";
+import SceneStatement from "@/components/home/SceneStatement.astro";
+import SceneCards from "@/components/home/SceneCards.astro";
 import SceneProof from "@/components/home/SceneProof.astro";
-import SceneOffer from "@/components/home/SceneOffer.astro";
 import MethodBrief from "@/components/home/MethodBrief.astro";
 import FaqBrief from "@/components/home/FaqBrief.astro";
 import { meta } from "@/content/site";
 ---
 <BaseLayout title={meta.home.title} description={meta.home.description}>
-  <!-- The hero: who we are, and the grey site the visitor tears open.
-       (The earlier scroll story is HeroStage.astro: swap it back in here.) -->
-  <HeroTear />
-  <!-- Scene 3: the proof (short; full concepts on /work/), ending with the first call to action -->
+  <!-- Dark theme. The hero: our panda in front of the giant brand name.
+       (The light paper hero is HeroTear.astro on the main branch.) -->
+  <HeroPanda />
+  <!-- The question and the answer: words light up as you scroll -->
+  <SceneStatement />
+  <!-- Services: big rounded cards, the panda pointing at them -->
+  <SceneCards />
+  <!-- Our work (short; full concepts on /work/), ending with the call to action -->
   <SceneProof />
-  <!-- Scene 4: the offer (short; full details on /services/) -->
-  <SceneOffer />
-  <!-- Scene 5: the method (short; full steps on /services/#how-we-work) -->
+  <!-- How we work (short; full steps on /services/#how-we-work) -->
   <MethodBrief />
   <!-- Questions owners often ask (the footer rises over this last section) -->
   <FaqBrief />

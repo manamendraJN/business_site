@@ -1,0 +1,80 @@
+---
+/**
+ * STATEMENT (dark theme) — the words light up as you scroll.
+ * The question and the answer from "the turn" (home.turn in site.ts), set
+ * large. Every word starts dim and brightens in reading order as the
+ * section passes (scripts/motion/statement.ts). Beside it, our panda at his
+ * laptop. Without motion, or with reduced motion, every word is bright.
+ */
+import { Image } from "astro:assets";
+import { splitWords } from "@/lib/text";
+import { home } from "@/content/site";
+import panda from "../../assets/panda/panda-laptop.png";
+
+const t = home.turn;
+const question = splitWords(t.headline);
+const answer = splitWords(t.sub);
+---
+<section data-scene="statement" class="statement" aria-labelledby="statement-title">
+  <div class="st-inner">
+    <div class="st-text" data-statement>
+      <h2 id="statement-title" class="st-question font-display">
+        {question.map((w, i) => (
+          <Fragment><span class:list={["st-word", w.em && "serif-em text-marigold"]}>{w.text}</span>{i < question.length - 1 ? " " : ""}</Fragment>
+        ))}
+      </h2>
+      <p class="st-answer">
+        {answer.map((w, i) => (
+          <Fragment><span class:list={["st-word", w.em && "serif-em"]}>{w.text}</span>{i < answer.length - 1 ? " " : ""}</Fragment>
+        ))}
+      </p>
+    </div>
+    <div class="st-mascot" aria-hidden="true">
+      <Image src={panda} alt="" widths={[320, 480, 720]} sizes="(min-width: 900px) 26vw, 56vw" loading="lazy" class="st-panda" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .statement {
+    position: relative;
+    isolation: isolate;
+    padding: var(--spacing-section) var(--spacing-gutter);
+    background:
+      radial-gradient(40% 50% at 82% 60%, rgb(18 96 92 / 0.22), transparent 70%),
+      #080706;
+    border-top: 1px solid rgb(243 235 222 / 0.06);
+  }
+  .st-inner {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+    max-width: 82rem;
+    margin-inline: auto;
+  }
+  .st-question {
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+    max-width: 18ch;
+  }
+  .st-answer {
+    margin-top: 2rem;
+    max-width: 30ch;
+    font-size: clamp(1.6rem, 3.1vw, 2.75rem);
+    line-height: 1.22;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .st-word { transition: none; }
+  .st-mascot { justify-self: center; width: min(56vw, 22rem); }
+  .st-mascot :global(.st-panda) {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.6));
+  }
+  @media (min-width: 900px) {
+    .st-inner { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 4rem; }
+    .st-mascot { width: min(100%, 26rem); }
+  }
+</style>

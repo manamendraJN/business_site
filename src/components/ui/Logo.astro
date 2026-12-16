@@ -3,9 +3,10 @@
  * The Depthwyn mark: a dark rounded tile holding a split "D" — a cream bar
  * and a marigold-to-clay curve, with a precise gap between them.
  *
- * tone="ink"   → for light backgrounds (default)
- * tone="paper" → for dark backgrounds: the tile is a shade lighter with a
- *                faint edge, so it doesn't disappear into the page
+ * tone="paper" → for dark backgrounds (default, the dark theme): the tile
+ *                is a shade lighter with a faint edge, so it doesn't
+ *                disappear into the page
+ * tone="ink"   → for light backgrounds
  * Pass `title` when the logo stands alone and needs a name for screen readers;
  * otherwise it is hidden from them (the text next to it says the name).
  */
@@ -15,7 +16,7 @@ interface Props extends HTMLAttributes<"svg"> {
   tone?: "ink" | "paper";
   title?: string;
 }
-const { tone = "ink", title, ...rest } = Astro.props;
+const { tone = "paper", title, ...rest } = Astro.props;
 // unique per instance: several logos can sit on the same page
 const grad = `logo-grad-${Math.random().toString(36).slice(2, 8)}`;
 const onDark = tone === "paper";
@@ -35,10 +36,10 @@ const onDark = tone === "paper";
   </defs>
   <rect
     x="4" y="4" width="56" height="56" rx="15"
-    fill={onDark ? "#2c2620" : "var(--color-ink)"}
+    fill={onDark ? "#2c2620" : "#1c1a17"}
     stroke={onDark ? "rgb(245 238 226 / 0.14)" : "none"}
     stroke-width="1.5"
   />
-  <rect x="17" y="17" width="8" height="30" rx="2" fill="var(--color-paper)" />
+  <rect x="17" y="17" width="8" height="30" rx="2" fill="#f5eee2" />
   <path d="M30 21H33A11 11 0 0 1 33 43H30" fill="none" stroke={`url(#${grad})`} stroke-width="8" stroke-linecap="square" />
 </svg>

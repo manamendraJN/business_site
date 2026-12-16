@@ -1,0 +1,121 @@
+---
+/**
+ * SERVICES (dark theme) — big rounded cream cards, and our panda pointing
+ * at them. Each card links to its full details on the Services page.
+ * Hover (computers): the card grows a little and its arrow lights up.
+ * On computers the panda stays beside the cards while they scroll past.
+ */
+import { Image } from "astro:assets";
+import PopText from "../ui/PopText.astro";
+import { home, services } from "@/content/site";
+import panda from "../../assets/panda/panda-pointing.png";
+
+const o = home.offer;
+const arrow = "M5 12h13M13 6l6 6-6 6";
+---
+<section data-scene="offer" class="cards-scene" aria-labelledby="offer-title">
+  <div class="cs-head">
+    <div>
+      <p class="eyebrow text-clay-deep">{o.eyebrow}</p>
+      <h2 id="offer-title" class="mt-3 text-heading"><PopText as="span" text={o.headline} emClass="text-marigold" /></h2>
+    </div>
+    <div class="cs-intro">
+      <p class="text-lead text-ink-soft">{o.sub}</p>
+      <a href="/services/" class="link-ink mt-5 inline-flex items-center gap-2 font-semibold text-clay-deep">
+        {o.more}
+        <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true"><path d={arrow} stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="cs-body">
+    <ul class="cs-list" role="list">
+      {services.map((s, i) => (
+        <li data-reveal>
+          <a href={`/services/#${s.slug}`} class="cs-card">
+            <span class="cs-num serif-em" aria-hidden="true">0{i + 1}</span>
+            <span class="cs-text">
+              <h3 class="cs-name">{s.name}</h3>
+              <span class="cs-short">{s.short}</span>
+            </span>
+            <span class="cs-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d={arrow} stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </span>
+            <span class="sr-only">{o.sheetLink}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="cs-mascot" aria-hidden="true">
+      <Image src={panda} alt="" widths={[320, 520, 760]} sizes="(min-width: 900px) 28vw, 52vw" loading="lazy" class="cs-panda" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .cards-scene {
+    position: relative;
+    isolation: isolate;
+    padding: var(--spacing-section) var(--spacing-gutter);
+    background:
+      radial-gradient(36% 40% at 88% 55%, rgb(224 82 44 / 0.2), transparent 70%),
+      var(--color-paper);
+  }
+  .cs-head { display: grid; gap: 1.5rem; }
+  .cs-intro { max-width: 34ch; }
+
+  .cs-body {
+    display: grid;
+    gap: 2rem;
+    margin-top: 3.5rem;
+  }
+  .cs-list { display: grid; gap: 1rem; }
+
+  /* the big rounded cards: cream, black text */
+  .cs-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.5rem 1.4rem;
+    border-radius: var(--radius-card);
+    background: var(--color-ink);
+    color: var(--color-night);
+    box-shadow: 0 24px 50px -26px rgb(0 0 0 / 0.9);
+    transform-origin: 0% 50%;
+    transition: transform 0.5s var(--ease-paper), box-shadow 0.5s var(--ease-paper), background-color 0.3s;
+  }
+  .cs-num { font-size: 1.6rem; color: var(--color-clay-ink); min-width: 2.2rem; }
+  .cs-name { font-size: var(--text-title); line-height: 1.15; }
+  .cs-short { display: block; margin-top: 0.35rem; font-size: 0.98rem; line-height: 1.5; color: #4a423a; }
+  .cs-arrow {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-night);
+    transition: background-color 0.35s var(--ease-paper), color 0.35s, transform 0.5s var(--ease-paper), border-color 0.35s;
+  }
+  .cs-arrow svg { width: 1.15rem; height: 1.15rem; }
+  .cs-card:hover { transform: scale(1.025); box-shadow: var(--shadow-glow), 0 30px 60px -24px rgb(0 0 0 / 0.9); }
+  .cs-card:hover .cs-arrow { background: var(--color-ember); border-color: var(--color-ember); transform: rotate(-45deg); }
+
+  .cs-mascot { justify-self: end; width: min(52vw, 20rem); margin-top: -1rem; }
+  .cs-mascot :global(.cs-panda) { width: 100%; height: auto; filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.6)); }
+
+  @media (min-width: 640px) {
+    .cs-card { padding: 2rem 2rem 2rem 1.8rem; gap: 1.6rem; }
+    .cs-num { font-size: 2.2rem; }
+    .cs-short { font-size: 1.05rem; }
+  }
+  @media (min-width: 900px) {
+    .cs-head { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; }
+    .cs-body { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 3rem; align-items: start; margin-top: 4.5rem; }
+    .cs-list { gap: 1.25rem; }
+    .cs-card { padding: 2.25rem 2.5rem 2.25rem 2.25rem; }
+    /* the panda stays beside the cards, pointing at them */
+    .cs-mascot { position: sticky; top: calc(50svh - 15rem); justify-self: center; width: min(100%, 24rem); margin-top: 0; }
+  }
+</style>

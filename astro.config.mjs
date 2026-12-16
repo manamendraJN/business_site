@@ -30,5 +30,15 @@ export default defineConfig({
       subsets: ["latin"],
       fallbacks: ["serif"],
     },
+    {
+      // wide display letters: the giant word in the hero, small labels
+      provider: fontProviders.google(),
+      name: "Michroma",
+      cssVariable: "--font-michroma",
+      weights: ["400"],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["sans-serif"],
+    },
   ],
 });

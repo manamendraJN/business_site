@@ -14,6 +14,8 @@ import Lenis from "lenis";
 
 import { initHero } from "./hero";
 import { initHeroTear } from "./heroTear";
+import { initHeroPanda } from "./heroPanda";
+import { initStatement } from "./statement";
 import { initProof } from "./proof";
 import { initOffer } from "./offer";
 import { initMethod } from "./method";
@@ -49,6 +51,8 @@ function start() {
   mm = gsap.matchMedia();
   initHero(mm);
   initHeroTear(mm);
+  initHeroPanda(mm);
+  initStatement(mm);
   initProof(mm);
   initOffer(mm);
   initMethod(mm);

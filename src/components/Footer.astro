@@ -1,16 +1,20 @@
 ---
+/**
+ * Footer (dark theme): near-black, our panda waving goodbye, and the
+ * brand name in giant wide letters along the bottom edge.
+ */
+import { Image } from "astro:assets";
 import Logo from "@/components/ui/Logo.astro";
-import TornEdge from "./ui/TornEdge.astro";
 import { business, nav, contact, footer, cta } from "@/content/site";
+import panda from "../assets/panda/panda-waving.png";
 ---
-<footer class="site-footer relative z-[5] bg-ink text-paper" data-site-footer>
-  <TornEdge color="ink" side="top" seed={47} class="footer-edge absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
-  <div class="grid gap-12 px-gutter pt-20 pb-10 md:grid-cols-12">
+<footer class="site-footer relative z-[5] text-ink" data-site-footer>
+  <div class="grid gap-12 px-gutter pt-24 pb-10 md:grid-cols-12">
     <div class="md:col-span-6">
       <p class="text-heading font-semibold tracking-tight">
-        <Logo tone="paper" class="mr-[0.2em] inline-block h-[0.85em] w-[0.85em] align-[-0.08em]" />{business.shortName}<span class="text-marigold">.</span>
+        <Logo class="mr-[0.2em] inline-block h-[0.85em] w-[0.85em] align-[-0.08em]" />{business.shortName}<span class="text-marigold">.</span>
       </p>
-      <p class="mt-4 max-w-[42ch] text-paper-deep">{footer.line}</p>
+      <p class="mt-4 max-w-[42ch] text-ink-soft">{footer.line}</p>
       <a href={cta.href} class="btn-cta mt-8">{cta.label}</a>
     </div>
     <nav class="md:col-span-2" aria-label="Footer">
@@ -25,11 +29,17 @@ import { business, nav, contact, footer, cta } from "@/content/site";
         <li><a class="inline-block py-2.5 hover:text-marigold" href={`mailto:${contact.email}`}>{contact.email}</a></li>
         <li><a class="inline-block py-2.5 hover:text-marigold" href={contact.phoneHref}>{contact.phone}</a></li>
         <li><a class="inline-block py-2.5 hover:text-marigold" href={contact.whatsappHref} target="_blank" rel="noopener">WhatsApp {contact.whatsapp}</a></li>
-        <li class="py-2.5 text-paper-deep">{business.location}</li>
+        <li class="py-2.5 text-ink-soft">{business.location}</li>
       </ul>
     </div>
   </div>
-  <div class="flex flex-wrap justify-between gap-3 border-t border-ink-soft px-gutter py-6 text-sm text-paper-shade">
+
+  <div class="footer-brand" aria-hidden="true">
+    <p class="footer-giant">{business.shortName.toUpperCase()}</p>
+    <Image src={panda} alt="" widths={[220, 360]} sizes="(min-width: 768px) 13rem, 8rem" loading="lazy" class="footer-panda" />
+  </div>
+
+  <div class="footer-bar flex flex-wrap justify-between gap-3 px-gutter py-6 text-sm text-ink-soft">
     <p>© <span data-current-year>{business.year}</span> {business.name}</p>
     <!-- always show the current year, whenever and wherever the site was built -->
     <script is:inline>
@@ -40,11 +50,40 @@ import { business, nav, contact, footer, cta } from "@/content/site";
 </footer>
 
 <style>
-  /* the footer is a sheet laid on top: a soft shadow along its torn edge */
-  :global(.footer-edge) {
-    filter: drop-shadow(0 -14px 18px rgb(30 26 21 / 0.3));
-    /* keep the shadow above the edge only: without this its blur spills a
-       few pixels below the edge and draws a pale line across the sheet */
-    clip-path: inset(-80px -40px 0 -40px);
+  .site-footer {
+    overflow: hidden;
+    background:
+      radial-gradient(50% 60% at 50% 115%, rgb(224 82 44 / 0.28), transparent 70%),
+      #060504;
+    border-top: 1px solid rgb(243 235 222 / 0.08);
   }
+  .footer-brand {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    margin-top: clamp(4rem, 9vw, 7rem);
+    padding-inline: var(--spacing-gutter);
+  }
+  .footer-giant {
+    font-family: var(--font-wide);
+    font-size: 10.6vw;
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    background: linear-gradient(180deg, rgb(243 235 222 / 0.22), rgb(243 235 222 / 0.03));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+  }
+  .footer-brand :global(.footer-panda) {
+    position: absolute;
+    right: 7%;
+    bottom: 0;
+    width: clamp(5.5rem, 10vw, 10rem);
+    height: auto;
+    filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.6));
+  }
+  .footer-bar { border-top: 1px solid rgb(243 235 222 / 0.08); }
 </style>

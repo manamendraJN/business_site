@@ -8,7 +8,9 @@
  */
 import PopText from "../ui/PopText.astro";
 import FaqList from "../FaqList.astro";
+import { Image } from "astro:assets";
 import { home, servicesPage } from "@/content/site";
+import panda from "../../assets/panda/panda-thinking.png";
 
 const f = home.faq;
 const arrow = "M5 12h13M13 6l6 6-6 6";
@@ -20,11 +22,12 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
       <div class="md:col-span-4">
         <p class="eyebrow text-clay-deep">{f.eyebrow}</p>
         <h2 id="faq-title" class="mt-3 text-heading"><PopText as="span" text={servicesPage.faqHeadline} /></h2>
-        <p class="mt-6 max-w-[32ch] text-lead">{f.sub}</p>
+        <p class="mt-6 max-w-[32ch] text-lead text-ink-soft">{f.sub}</p>
         <a href="/contact/" class="link-ink mt-5 inline-flex items-center gap-2 font-bold text-clay-deep">
           {f.more}
           <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true"><path d={arrow} stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </a>
+        <Image src={panda} alt="" widths={[260, 420]} sizes="16rem" loading="lazy" class="faq-panda" />
       </div>
       <FaqList class="md:col-span-8" />
     </div>
@@ -32,13 +35,22 @@ const arrow = "M5 12h13M13 6l6 6-6 6";
 </div>
 
 <style>
+  .faq-brief { border-top: 1px solid rgb(243 235 222 / 0.06); }
+  .faq-brief :global(.faq-panda) {
+    display: none;
+    width: min(100%, 15rem);
+    height: auto;
+    margin-top: 2.5rem;
+    filter: drop-shadow(0 22px 30px rgb(0 0 0 / 0.6));
+  }
+  @media (min-width: 768px) { .faq-brief :global(.faq-panda) { display: block; } }
   .footer-shade { display: none; }
   :global(html.motion) .footer-shade {
     display: block;
     position: absolute;
     inset: 0;
     z-index: 5;
-    background: var(--color-ink);
+    background: #000;
     opacity: 0;
     pointer-events: none;
   }

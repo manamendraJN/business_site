@@ -9,9 +9,9 @@ import TornEdge from "@/components/ui/TornEdge.astro";
 import { meta, workPage as w, projects, projectsNote, cta, home } from "@/content/site";
 
 const bands = {
-  kopi: { token: "clay-deep", bg: "bg-clay-deep", fg: "text-paper", accent: "text-marigold-soft" },
-  petal: { token: "blush", bg: "bg-blush", fg: "text-ink", accent: "text-ink" },
-  loom: { token: "paper-shade", bg: "bg-paper-shade", fg: "text-ink", accent: "text-clay-ink" },
+  kopi: { token: "clay-deep", bg: "bg-[#1f140e]", fg: "text-ink", accent: "text-marigold" },
+  petal: { token: "blush", bg: "bg-[#1e1216]", fg: "text-ink", accent: "text-blush" },
+  loom: { token: "paper-shade", bg: "bg-paper-raised", fg: "text-ink", accent: "text-clay-deep" },
 } as const;
 // three prints: two on top, one below in the middle (offsets are in print
 // widths and heights, so the pile scales with the screen)
@@ -46,7 +46,7 @@ const fan = [
   {projects.map((p, i) => {
     const b = bands[p.world];
     return (
-      <section id={p.slug} class={`relative ${b.bg} ${b.fg} scroll-mt-16`} aria-labelledby={`${p.slug}-title`}>
+      <section id={p.slug} class={`relative border-t border-paper-shade ${b.bg} ${b.fg} scroll-mt-16`} aria-labelledby={`${p.slug}-title`}>
         <TornEdge color={b.token} side="top" seed={70 + i} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
         <div class="px-gutter py-section">
           <div class="grid items-end gap-10 md:grid-cols-12">
@@ -102,7 +102,7 @@ const fan = [
   })}
 
   <!-- The empty slot: your business could be next -->
-  <section class="relative bg-paper px-gutter py-section">
+  <section class="relative border-t border-paper-shade bg-paper px-gutter py-section">
     <TornEdge color="paper" side="top" seed={88} class="absolute inset-x-0 -top-[clamp(17px,2.9vw,39px)]" />
     <div class="grid items-center gap-12 md:grid-cols-12">
       <div class="placeholder-box aspect-[4/3] rotate-2 rounded-paper p-8 md:col-span-5">

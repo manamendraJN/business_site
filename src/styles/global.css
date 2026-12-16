@@ -9,22 +9,34 @@
   /* Reset Tailwind's default colours so only brand tokens can be used. */
   --color-*: initial;
 
-  /* Paper & ink — the base of the cut-paper world */
-  --color-ink: #1c1a17;
-  --color-ink-soft: #57504a;
-  --color-paper: #f5eee2;
-  --color-paper-deep: #eadfcc;
-  --color-paper-shade: #d6c7ad;
+  /* DARK THEME. The names stay ("paper" = the page, "ink" = the text) so
+     every component follows: paper is now warm black, ink is paper white.
+     paper       the page
+     paper-deep  a section that sits a step up from the page
+     paper-raised cards and panels
+     paper-shade lines and borders
+     ink-soft    secondary text (8:1 on the page) */
+  --color-ink: #f3ebde;
+  --color-ink-soft: #b9ad9c;
+  --color-paper: #0e0c0a;
+  --color-paper-deep: #15120f;
+  --color-paper-raised: #1f1b17;
+  --color-paper-shade: #3a332c;
+  /* the black text used on light surfaces (cream cards, marigold, clay) */
+  --color-night: #0e0c0a;
 
   /* Warm accents */
   --color-clay-soft: #eb8d6b;
   --color-clay: #e0522c;
-  --color-clay-deep: #9a3b20;
+  /* a brighter clay for buttons: black text on it is 6.2:1 */
+  --color-ember: #ec6a3f;
+  /* on the dark page clay-deep is the readable accent for text (7.5:1) */
+  --color-clay-deep: #f0875f;
   /* the darkest clay: for text on yellow and sand, where clay-deep is too light */
   --color-clay-ink: #7a2d16;
   --color-marigold: #f4b23c;
   --color-marigold-soft: #f9d68f;
-  --color-dawn: #fbe3c4;
+  --color-dawn: #2a2018;
   --color-blush: #f2b2a0;
   --color-rose: #c8475e;
 
@@ -50,6 +62,8 @@
   --font-display: var(--font-instrument), Georgia, serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument), Georgia, serif;
+  /* wide letters for the giant hero word and small labels */
+  --font-wide: var(--font-michroma), "Arial Black", sans-serif;
   /* Deliberately generic — this is the "everyone else's website" font */
   --font-dull: Arial, Helvetica, sans-serif;
 
@@ -75,11 +89,14 @@
   --spacing-header: 4.5rem;
 
   /* Paper shadows — the shared lighting (light from top-left) */
-  --shadow-paper: 0 1px 0 rgb(28 26 23 / 0.04), 0 14px 32px -16px rgb(28 26 23 / 0.22);
-  --shadow-lift: 0 2px 0 rgb(28 26 23 / 0.04), 0 30px 60px -28px rgb(28 26 23 / 0.32);
+  --shadow-paper: 0 0 0 1px rgb(243 235 222 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 0 0 1px rgb(243 235 222 / 0.08), 0 34px 70px -28px rgb(0 0 0 / 0.85);
+  /* the warm glow behind lit things (buttons, the mascot) */
+  --shadow-glow: 0 0 0 1px rgb(240 135 95 / 0.35), 0 18px 50px -12px rgb(224 82 44 / 0.45);
   --shadow-dull: 0 1px 3px rgb(0 0 0 / 0.12);
 
   --radius-paper: 0.375rem;
+  --radius-card: 1.75rem;
 
   --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -110,10 +127,10 @@
   }
   ::selection {
     background: var(--color-marigold);
-    color: var(--color-ink);
+    color: var(--color-night);
   }
   :focus-visible {
-    outline: 3px solid var(--color-clay);
+    outline: 3px solid var(--color-marigold);
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -206,9 +223,9 @@ html.lenis, html.lenis body { height: auto; }
     gap: 0.85rem;
     padding: 1rem 1.5rem 1rem 1.7rem;
     border-radius: 999px;
-    background: var(--color-clay-deep);
-    color: var(--color-paper);
-    font-weight: 500;
+    background: var(--color-ember);
+    color: var(--color-night);
+    font-weight: 600;
     font-size: 0.98rem;
     letter-spacing: 0.02em;
     line-height: 1;
@@ -216,7 +233,7 @@ html.lenis, html.lenis body { height: auto; }
     transition: background-color 0.25s var(--ease-paper), box-shadow 0.25s var(--ease-paper);
     will-change: transform;
   }
-  .btn-cta:hover { background: color-mix(in srgb, var(--color-clay-deep) 82%, var(--color-ink)); box-shadow: var(--shadow-paper); }
+  .btn-cta:hover { background: color-mix(in srgb, var(--color-ember) 80%, var(--color-marigold)); box-shadow: var(--shadow-glow); }
   .btn-cta .btn-arrow { transition: transform 0.3s var(--ease-paper); }
   .btn-cta:hover .btn-arrow { transform: translateX(4px); }
 
@@ -227,7 +244,7 @@ html.lenis, html.lenis body { height: auto; }
     background-repeat: no-repeat;
     padding-bottom: 3px;
   }
-  .link-ink:hover { color: var(--color-clay-deep); }
+  .link-ink:hover { color: var(--color-marigold); }
 
   /* Bigger tap area for small text links (at least 44px tall on phones)
      without changing how they look or the space around them. */
